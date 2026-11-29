@@ -2,6 +2,7 @@ import logo from './logo.svg';
 import './App.css';
 import { WOMClient, Metric, METRICS } from '@wise-old-man/utils';
 import {Component, useState} from 'react';
+import {getRaidOfTheWeek} from './utility.js';
 
 const client = new WOMClient({
 	apiKey: 'f2lt6fmp4e6yipahvm47sbld',
@@ -65,12 +66,57 @@ function addHoursToDate(date, hours) {
 class App extends Component {
 	constructor(props) {
 		super(props);
+		let selectedValues = [],
+			rotw = getRaidOfTheWeek(),
+			competitions = [],
+			initialValues = [];
+		if (rotw === 'toa' || rotw === 'cox' || rotw === 'tob') {
+			competitions = [0, 1, 2];
+			initialValues = competitions.map((value, i) =>
+				i === 1 && rotw === 'toa'
+				? 'TOMBS_OF_AMASCUT'
+				: i === 1 && rotw === 'cox'
+				? 'CHAMBERS_OF_XERIC'
+				: i === 1 && rotw === 'tob'
+				? 'THEATRE_OF_BLOOD'
+				: i === 2 && rotw === 'toa'
+				? 'TOMBS_OF_AMASCUT_EXPERT'
+				: i === 2 && rotw === 'cox'
+				? 'CHAMBERS_OF_XERIC_CM'
+				: i === 2 && rotw === 'tob'
+				? 'THEATRE_OF_BLOOD_HARD_MODE'
+				: ''  
+			);
 
+			if (rotw === 'toa') {
+				selectedValues[1] = Metric.TOMBS_OF_AMASCUT;
+				selectedValues[2] = Metric.TOMBS_OF_AMASCUT_EXPERT;
+			}
+			else if(rotw === 'cox') {
+				selectedValues[1] = Metric.CHAMBERS_OF_XERIC;
+				selectedValues[2] = Metric.CHAMBERS_OF_XERIC_CM;
+			}
+			else if (rotw === 'tob') {
+				selectedValues[1] = Metric.THEATRE_OF_BLOOD;
+				selectedValues[2] = Metric.THEATRE_OF_BLOOD_HARD_MODE;
+			}
+		}
+		else {
+			competitions = [0, 1];
+			initialValues = competitions.map((value, i) =>
+				i === 1 && rotw === 'tfa'
+				? 'THE_FRACTURED_ARCHIVE'
+				: ''  
+			);
+			selectedValues[1] = Metric.THE_FRACTURED_ARCHIVE;
+		}
+		// selectedValues[0] = Metric.CHAMBERS_OF_XERIC;
 		this.state = {
 			// competitionTitleName: 'Callisto Boss of the Week',
-			competitionTitleName: 'Raid of the Week',
-			competitions: [0],
-			selectedValues: [],
+			competitionTitleName: `BOTW, ${rotw.toUpperCase()} ROTW`,
+			competitions: competitions,
+			selectedValues: selectedValues,
+			initialValues: initialValues,
 			message: '',
 			checkIsRunning: false,
 			toUpdate: [],
@@ -90,7 +136,11 @@ class App extends Component {
 		//
 		console.log('creating wise old man competition...');
 
-		if (this.state.selectedValues.length <= 0) {
+		let isUndefined = false;
+		for (let i = 0; i < this.state.selectedValues.length; i++) {
+			if (typeof this.state.selectedValues[i] === 'undefined') isUndefined = true;
+		}
+		if (this.state.selectedValues.length <= 0 || isUndefined === true) {
 			alert('Please select a competition option to continue');
 
 			return;
@@ -143,7 +193,11 @@ class App extends Component {
 		//
 		console.log('creating wise old man competition...');
 
-		if (this.state.selectedValues.length <= 0) {
+		let isUndefined = false;
+		for (let i = 0; i < this.state.selectedValues.length; i++) {
+			if (typeof this.state.selectedValues[i] === 'undefined') isUndefined = true;
+		}
+		if (this.state.selectedValues.length <= 0 || isUndefined === true) {
 			alert('Please select a competition option to continue');
 
 			return;
@@ -609,7 +663,9 @@ class App extends Component {
 										selectedValues: copy
 									})
 								}}
-								setState={this.setState} />
+								initial={this.state.initialValues[i]}
+								setState={this.setState}
+							/>
 						)}
 						
 						<br />
@@ -818,9 +874,8 @@ function convertToLocalDateTimeFromUTC(utcString) {
  * @param {Array} options - Array of { value: string, label: string }
  * @param {Function} onChange - Callback when selection changes
  */
-function Dropdown({ options, onChange, setState }) {
-  const [selected, setSelected] = useState("");
-
+function Dropdown({ options, onChange, setState, initial = '' }) {
+  const [selected, setSelected] = useState(initial);
   // Handle selection change
   const handleChange = (event) => {
     const value = event.target.value;
