@@ -8,7 +8,7 @@ function getWeekNumber(date) {
 }
 
 function evaluateWeek(week) {
-  let raidOfTheWeek = 'testing';
+  let raidOfTheWeek = 'tfa';
   const currentWeek = getWeekNumber(new Date());
   if (week === 4 || week === 8 || week === 12 || week === 16 || week === 20 || week === 24 || week === 28 || week === 32 || week === 36 || week === 40 || week === 44 || week === 48 || week === 52) {
       raidOfTheWeek = 'tfa';
