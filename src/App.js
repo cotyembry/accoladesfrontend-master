@@ -1,13 +1,15 @@
 import logo from './logo.svg';
 import './App.css';
-import { WOMClient, Metric, METRICS } from '@wise-old-man/utils';
+import { WOMClient, Metric, METRICS, CompetitionStatus } from '@wise-old-man/utils';
 import {Component, useState} from 'react';
 import {getRaidOfTheWeek} from './utility.js';
 
 const client = new WOMClient({
 	apiKey: 'f2lt6fmp4e6yipahvm47sbld',
 	userAgent: 'cotyembry'
-});
+}),
+groupId = 5404;
+
 
 async function timeoutFor70Seconds(dataObject = {i: 0, membershipsLength: 0, setState: () => {},}) {
 	//`processed ${i + 1} of ${memberships.length} so far - waiting for 70 seconds due to api limit constraints`
@@ -130,6 +132,22 @@ class App extends Component {
 	async componentDidMount() {
 				
 	}
+	async checkCompetition(competitionToLookAt) {
+		const competitions = await client.groups.getGroupCompetitions(groupId),
+			{id} = competitions[competitionToLookAt],
+			details = await client.competitions.getCompetitionDetails(id),
+			{participants = []} = details;
+		console.log('competition details:', details);
+		for (let i = 0; i < 7; i++) {
+			
+		}
+		/*
+			1. get 1st, 2nd, and 3rd place winners of the competition
+			2. get winner of the ROTW
+			3. tell me what the 1, 2, and 3 competition winners skill totals are
+			4. tell me what the ROTW winner skill total is
+		*/
+	}
 	async createCompetition(postWithEventBot = true) {		
 		let startDate = new Date(this.state.startDate),
 			endDate = new Date(this.state.endDate);
@@ -155,7 +173,7 @@ class App extends Component {
 			// endsAt: addHoursToDate(new Date(this.state.endDate), 5).toISOString(),		//need plus 5 hours to get to central time it seems from my central local time
 			startsAt: startDate,
 			endsAt: endDate,
-			groupId: 5404,
+			groupId: groupId,
 			groupVerificationCode: '687-342-029',
 			// participants: ['psikoi', 'usbc', 'sethmare']
 		}, '->', {selectedValues: this.state.selectedValues})
@@ -757,6 +775,36 @@ class App extends Component {
 							}}
 						>
 							{'Click to renew Accolades bot server (must be done every 4 days with current free plan'}
+						</div>	
+					</div>
+				</div>
+				<div style={{border: '1px solid white', borderRadius: '4px',}}>
+					<div style={{display: 'flex', justifyContent: 'flex-end'}}>
+						<div
+							style={{
+								...styles.Button,
+							}}
+							tooltip='check last winners'
+							onClick={async () => {
+								this.checkCompetition(0)
+							}}
+						>
+							{'Click to Check Current Competition'}
+						</div>	
+					</div>
+				</div>
+				<div style={{border: '1px solid white', borderRadius: '4px',}}>
+					<div style={{display: 'flex', justifyContent: 'flex-end'}}>
+						<div
+							style={{
+								...styles.Button,
+							}}
+							tooltip='check last winners'
+							onClick={async () => {
+								this.checkCompetition(1)
+							}}
+						>
+							{'Click to Check Last Competition winners'}
 						</div>	
 					</div>
 				</div>
