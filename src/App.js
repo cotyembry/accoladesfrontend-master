@@ -89,16 +89,16 @@ class App extends Component {
 			);
 
 			if (rotw === 'toa') {
-				selectedValues[1] = Metric.TOMBS_OF_AMASCUT;
-				selectedValues[2] = Metric.TOMBS_OF_AMASCUT_EXPERT;
+				selectedValues[1] = 'TOMBS_OF_AMASCUT';
+				selectedValues[2] = 'TOMBS_OF_AMASCUT_EXPERT';
 			}
 			else if(rotw === 'cox') {
-				selectedValues[1] = Metric.CHAMBERS_OF_XERIC;
-				selectedValues[2] = Metric.CHAMBERS_OF_XERIC_CM;
+				selectedValues[1] = 'CHAMBERS_OF_XERIC';
+				selectedValues[2] = 'CHAMBERS_OF_XERIC_CM';
 			}
 			else if (rotw === 'tob') {
-				selectedValues[1] = Metric.THEATRE_OF_BLOOD;
-				selectedValues[2] = Metric.THEATRE_OF_BLOOD_HARD_MODE;
+				selectedValues[1] = 'THEATRE_OF_BLOOD';
+				selectedValues[2] = 'THEATRE_OF_BLOOD_HARD_MODE';
 			}
 		}
 		else {
@@ -108,7 +108,7 @@ class App extends Component {
 				? 'THE_FRACTURED_ARCHIVE'
 				: ''  
 			);
-			selectedValues[1] = Metric.THE_FRACTURED_ARCHIVE;
+			selectedValues[1] = 'THE_FRACTURED_ARCHIVE';
 		}
 		// selectedValues[0] = Metric.CHAMBERS_OF_XERIC;
 		this.state = {
@@ -146,6 +146,21 @@ class App extends Component {
 			return;
 		}
 
+
+		console.log({
+			title: this.state.competitionTitleName,
+			// metric: Metric[this.state.selectedValue],
+			metrics: this.state.selectedValues.map(value => Metric[value]),
+			// startsAt: addHoursToDate(new Date(this.state.startDate), 5).toISOString(), 	//need plus 5 hours to get to central time it seems from my central local time
+			// endsAt: addHoursToDate(new Date(this.state.endDate), 5).toISOString(),		//need plus 5 hours to get to central time it seems from my central local time
+			startsAt: startDate,
+			endsAt: endDate,
+			groupId: 5404,
+			groupVerificationCode: '687-342-029',
+			// participants: ['psikoi', 'usbc', 'sethmare']
+		}, '->', {selectedValues: this.state.selectedValues})
+
+		
 		const newCompetition = await client.competitions.createCompetition({
 			title: this.state.competitionTitleName,
 			// metric: Metric[this.state.selectedValue],
