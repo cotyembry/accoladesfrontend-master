@@ -220,13 +220,14 @@ class App extends Component {
 
 			}
 		}
-		let keys = Object.keys(values),
-			lookahead = 3;
+		let keys = Object.keys(values);
 		for (let i = 0; i < keys.length; i++) {
 			let comp = keys[i];
 			let compSorted = Object.keys(totals).sort((a, b) => totals[b][comp] - totals[a][comp]) //.sort((a, b) => b[comp] - a[comp]);
-
+			let lookahead = 3;
 			for (let j = 0; j < lookahead && j < compSorted.length; j++) {
+				if ((comp === 'toa' || comp === 'tfa' || comp === 'cox' || comp === 'tob') && j > 0) break;
+
 				let playerDetails = await client.players.getPlayerDetailsById(compSorted[j]),
 				{
 					latestSnapshot = {},
