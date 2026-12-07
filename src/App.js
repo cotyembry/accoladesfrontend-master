@@ -221,12 +221,13 @@ class App extends Component {
 
 			}
 		}
-		let keys = Object.keys(values);
+		let keys = Object.keys(values),
+			lookahead = 3;
 		for (let i = 0; i < keys.length; i++) {
 			let comp = keys[i];
 			let compSorted = Object.keys(totals).sort((a, b) => totals[b][comp] - totals[a][comp]) //.sort((a, b) => b[comp] - a[comp]);
 
-			for (let j = 0; j < 3; j++) {
+			for (let j = 0; j < lookahead && j < compSorted.length; j++) {
 
 				let playerDetails = await client.players.getPlayerDetailsById(compSorted[j]),
 				{
@@ -243,7 +244,15 @@ class App extends Component {
 						rank: getRank(latestSnapshot.data.skills.overall.level),
 						gained: totals[compSorted[j]][comp]
 					});
+					if (j === lookahead - 1) {
+						//does next value tie with current value
+						if (typeof compSorted[j + 1] !== 'undefined' && totals[compSorted[j]][comp] === totals[compSorted[j + 1]][comp]) {
+							lookahead = lookahead + 1;
+						}
+					}
 				}
+				//
+				//
 			}
 		}
 		//
@@ -265,14 +274,6 @@ class App extends Component {
 				loaderDisplay4: 'none',
 			})
 		}
-
-		
-		/*
-			1. get 1st, 2nd, and 3rd place winners of the competition
-			2. get winner of the ROTW
-			3. tell me what the 1, 2, and 3 competition winners skill totals are
-			4. tell me what the ROTW winner skill total is
-		*/
 	}
 	async createCompetition(postWithEventBot = true) {
 		let startDate = new Date(this.state.startDate),
