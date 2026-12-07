@@ -174,13 +174,16 @@ class App extends Component {
 			lastCompetitionWinners: '',
 			currentCompetitionWinners: '',
 			competitionBeforeLast: '',
+			loaderDisplay1: 'none',
+			loaderDisplay2: 'none',
+			loaderDisplay3: 'none',
+			loaderDisplay4: 'none',
 		}
 	}
 	async componentDidMount() {
 				
 	}
 	async checkCompetition(competitionToLookAt) {
-		alert('starting');
 		const competitions = await client.groups.getGroupCompetitions(groupId),
 			{id} = competitions[competitionToLookAt],
 			details = await client.competitions.getCompetitionDetails(id),
@@ -188,27 +191,39 @@ class App extends Component {
 				participations = [],
 				metrics = [],
 			} = details,
-			values = [],
+			values = {},
 			totals = {},
 			htmlFormatting = [];
-		for (let i = 0; i < metrics.length; i++) {
-			values.push(metrics[i].metric)
-		}
+		// for (let i = 0; i < metrics.length; i++) {
+		// 	values.push(metrics[i].metric)
+		// }
 		// console.log('competition details:', details);
 		for (let i = 0; i < 7; i++) {
 			// console.log(participations[i])
 			for (let j = 0; j < participations[i].deltas.length; j++) {
+				let metricToUse = 
+					participations[i].deltas[j].metric === Metric.TOMBS_OF_AMASCUT
+					|| participations[i].deltas[j].metric === Metric.TOMBS_OF_AMASCUT_EXPERT ? 'toa'
+					: participations[i].deltas[j].metric === Metric.CHAMBERS_OF_XERIC
+					|| participations[i].deltas[j].metric === Metric.CHAMBERS_OF_XERIC_CM ? 'cox'
+					: participations[i].deltas[j].metric === Metric.THEATRE_OF_BLOOD
+					|| participations[i].deltas[j].metric === Metric.THEATRE_OF_BLOOD_HARD_MODE ? 'tob'
+					: participations[i].deltas[j].metric === Metric.THE_FRACTURED_ARCHIVE ? 'tfa'
+					: participations[i].deltas[j].metric;
+				if (values.hasOwnProperty(metricToUse) === false) values[metricToUse] = '';
+				//
 				if(participations[i].deltas[j].metric === 'total') continue;
 				if (totals.hasOwnProperty(participations[i].playerId) === false) totals[participations[i].playerId] = {};
-				if (totals[participations[i].playerId].hasOwnProperty(participations[i].deltas[j].metric) === false) totals[participations[i].playerId][participations[i].deltas[j].metric] = 0;
-				totals[participations[i].playerId][participations[i].deltas[j].metric] = totals[participations[i].playerId][participations[i].deltas[j].metric] + participations[i].deltas[j].values.gained;
-
+				if (totals[participations[i].playerId].hasOwnProperty(metricToUse) === false) totals[participations[i].playerId][metricToUse] = 0;
+				totals[participations[i].playerId][metricToUse] = totals[participations[i].playerId][metricToUse] + participations[i].deltas[j].values.gained;
+				//tombs_of_amascut_expert
+				//tombs_of_amascut
 
 			}
 		}
-
-		for (let i = 0; i < values.length; i++) {
-			let comp = values[i];
+		let keys = Object.keys(values);
+		for (let i = 0; i < keys.length; i++) {
+			let comp = keys[i];
 			let compSorted = Object.keys(totals).sort((a, b) => totals[b][comp] - totals[a][comp]) //.sort((a, b) => b[comp] - a[comp]);
 
 			for (let j = 0; j < 3; j++) {
@@ -225,7 +240,8 @@ class App extends Component {
 						place: j + 1,
 						playerName: username,
 						skillTotal: latestSnapshot.data.skills.overall.level,
-						rank: getRank(latestSnapshot.data.skills.overall.level)
+						rank: getRank(latestSnapshot.data.skills.overall.level),
+						gained: totals[compSorted[j]][comp]
 					});
 				}
 			}
@@ -233,32 +249,33 @@ class App extends Component {
 		//
 		if (competitionToLookAt === 0) {
 			this.setState({
-				currentCompetitionWinners: syntaxHighlight(JSON.stringify(htmlFormatting, null, 2))
+				currentCompetitionWinners: syntaxHighlight(JSON.stringify(htmlFormatting, null, 2)),
+				loaderDisplay2: 'none',
 			})
 		}
 		else if (competitionToLookAt === 1) {
 			this.setState({
-				lastCompetitionWinners: syntaxHighlight(JSON.stringify(htmlFormatting, null, 2))
+				lastCompetitionWinners: syntaxHighlight(JSON.stringify(htmlFormatting, null, 2)),
+				loaderDisplay3: 'none',
 			})
 		}
 		else if (competitionToLookAt === 2) {
 			this.setState({
-				competitionBeforeLast: syntaxHighlight(JSON.stringify(htmlFormatting, null, 2))
+				competitionBeforeLast: syntaxHighlight(JSON.stringify(htmlFormatting, null, 2)),
+				loaderDisplay4: 'none',
 			})
 		}
 
 		
 		/*
+			@TODO
 			1. get 1st, 2nd, and 3rd place winners of the competition
 			2. get winner of the ROTW
 			3. tell me what the 1, 2, and 3 competition winners skill totals are
 			4. tell me what the ROTW winner skill total is
 		*/
-
-		alert('Done');
 	}
 	async createCompetition(postWithEventBot = true) {
-		alert('creating competition');	
 		let startDate = new Date(this.state.startDate),
 			endDate = new Date(this.state.endDate);
 		//
@@ -328,6 +345,9 @@ class App extends Component {
 				.then(data => console.log("Event created:", data))
 				.catch(err => console.error("Error:", err));
 		}
+		this.setState({
+			loaderDisplay1: 'none',
+		})
 		//
 	}
 	async createTestCompetition(postWithEventBot = true) {		
@@ -360,7 +380,9 @@ class App extends Component {
 		});
 
 		console.log('done:', newCompetition);
-
+		this.setState({
+			loaderDisplay: 'none',
+		})
 		//
 	}
 	async runCheck() {
@@ -851,12 +873,17 @@ class App extends Component {
 							}}
 							tooltip='click to create competition'
 							onClick={async () => {
-								this.createCompetition();
+								this.setState({
+									loaderDisplay1: ''
+								},() => {
+									this.createCompetition();
+								})
 							}}
 						>
 							
 							{'Click to create competition and post event & message in discord'}
-						</div>	
+						</div>
+						<div className='loader' style={{position: 'absolute', display: this.state.loaderDisplay1}}/>
 					</div>
 					<div style={{display: 'flex',}}>
 						<div
@@ -865,7 +892,11 @@ class App extends Component {
 							}}
 							tooltip='click to create competition'
 							onClick={async () => {
-								this.createCompetition(false);
+								this.setState({
+									loaderDisplay1: '',
+								}, () => {
+									this.createCompetition(false);
+								})
 							}}
 						>
 							
@@ -891,29 +922,40 @@ class App extends Component {
 				<div style={{border: '1px solid white', borderRadius: '4px',}}>
 					<div style={{display: 'flex', justifyContent: 'flex-end'}}>
 						<pre dangerouslySetInnerHTML={{__html:this.state.currentCompetitionWinners}}></pre>
+						<div className='loader' style={{position: 'absolute', display: this.state.loaderDisplay2}}/>
 						<div
 							style={{
 								...styles.Button,
 							}}
 							tooltip='check last winners'
 							onClick={async () => {
-								this.checkCompetition(0)
+								this.setState({
+									loaderDisplay2: '',
+								}, () => {
+									this.checkCompetition(0)
+								})
 							}}
 						>
 							{'Click to Check Current Competition'}
+							
 						</div>
 					</div>
 				</div>
 				<div style={{border: '1px solid white', borderRadius: '4px',}}>
 					<div style={{display: 'flex', justifyContent: 'flex-end'}}>
-					<pre dangerouslySetInnerHTML={{__html:this.state.lastCompetitionWinners}}></pre>
+						<pre dangerouslySetInnerHTML={{__html:this.state.lastCompetitionWinners}}></pre>
+						<div className='loader' style={{position: 'absolute', display: this.state.loaderDisplay3}}/>
 						<div
 							style={{
 								...styles.Button,
 							}}
 							tooltip='check last winners'
 							onClick={async () => {
-								this.checkCompetition(1)
+								this.setState({
+									loaderDisplay3: '',
+								}, () => {
+									this.checkCompetition(1)
+								})
 							}}
 						>
 							{'Click to Check Last Competition winners'}
@@ -922,14 +964,19 @@ class App extends Component {
 				</div>
 				<div style={{border: '1px solid white', borderRadius: '4px',}}>
 					<div style={{display: 'flex', justifyContent: 'flex-end'}}>
-					<pre dangerouslySetInnerHTML={{__html:this.state.competitionBeforeLast}}></pre>
+						<pre dangerouslySetInnerHTML={{__html:this.state.competitionBeforeLast}}></pre>
+						<div className='loader' style={{position: 'absolute', display: this.state.loaderDisplay4}}/>
 						<div
 							style={{
 								...styles.Button,
 							}}
 							tooltip='check competition before last winners'
 							onClick={async () => {
-								this.checkCompetition(2)
+								this.setState({
+									loaderDisplay4: '',
+								}, () => {
+									this.checkCompetition(2)
+								})
 							}}
 						>
 							{'Click to Check Competition before Last\'s winners'}
