@@ -11,6 +11,50 @@ const client = new WOMClient({
 groupId = 5404;
 
 
+function syntaxHighlight(json) {
+  json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+    function (match) {
+      var cls = 'number';
+      if (/^"/.test(match)) {
+        if (/:$/.test(match)) cls = 'key';
+        else cls = 'string';
+      } else if (/true|false/.test(match)) cls = 'boolean';
+      else if (/null/.test(match)) cls = 'null';
+      return '<span class="' + cls + '">' + match + '</span>';
+    });
+}
+
+function getRank(level) {
+	let rank = 'sapphire';
+	if (level >= 0 && level <= 499) {
+		rank = 'sapphire'
+	}
+	else if (level >= 500 && level <= 999) {
+		rank = 'emerald'
+	}
+	else if (level >= 1000 && level <= 1499) {
+		rank = 'ruby'
+	}
+	else if (level >= 1500 && level <= 1749) {
+		rank = 'diamond'
+	}
+	else if (level >= 1750 && level <= 1999) {
+		rank = 'dragonstone'
+	}
+	else if (level >= 2000 && level <= 2199) {
+		rank = 'onyx'
+	}
+	else if (level >= 2200 && level <= 2375) {
+		rank = 'zenyte'
+	}
+	else if (level === 2376) {
+		rank = 'maxed'
+	}
+	//
+	return rank;
+}
+
 async function timeoutFor70Seconds(dataObject = {i: 0, membershipsLength: 0, setState: () => {},}) {
 	//`processed ${i + 1} of ${memberships.length} so far - waiting for 70 seconds due to api limit constraints`
 	let {
@@ -127,12 +171,15 @@ class App extends Component {
 			selected: '',
 			startDate: convertToLocalDateTimeFromUTC(getThisSundayMidnight()),
 			endDate: convertToLocalDateTimeFromUTC(getSaturdayAfterSunday(getThisSundayMidnight())),
+			lastCompetitionWinners: '',
+			currentCompetitionWinners: '',
 		}
 	}
 	async componentDidMount() {
 				
 	}
 	async checkCompetition(competitionToLookAt) {
+		alert('starting');
 		const competitions = await client.groups.getGroupCompetitions(groupId),
 			{id} = competitions[competitionToLookAt],
 			details = await client.competitions.getCompetitionDetails(id),
@@ -141,13 +188,14 @@ class App extends Component {
 				metrics = [],
 			} = details,
 			values = [],
-			totals = {};
+			totals = {},
+			htmlFormatting = [];
 		for (let i = 0; i < metrics.length; i++) {
 			values.push(metrics[i].metric)
 		}
-		console.log('competition details:', details);
+		// console.log('competition details:', details);
 		for (let i = 0; i < 7; i++) {
-			console.log(participations[i])
+			// console.log(participations[i])
 			for (let j = 0; j < participations[i].deltas.length; j++) {
 				if(participations[i].deltas[j].metric === 'total') continue;
 				if (totals.hasOwnProperty(participations[i].playerId) === false) totals[participations[i].playerId] = {};
@@ -157,13 +205,40 @@ class App extends Component {
 
 			}
 		}
-		console.log('totals =', totals);
 
 		for (let i = 0; i < values.length; i++) {
 			let comp = values[i];
 			let compSorted = Object.keys(totals).sort((a, b) => totals[b][comp] - totals[a][comp]) //.sort((a, b) => b[comp] - a[comp]);
 
-			console.log(comp, 'compsorted =', compSorted);
+			for (let j = 0; j < 3; j++) {
+
+				let playerDetails = await client.players.getPlayerDetailsById(compSorted[j]),
+				{
+					latestSnapshot = {},
+					username = '',
+				} = playerDetails;
+
+				if (totals[compSorted[j]][comp] > 0) {
+					htmlFormatting.push({
+						compName: comp,
+						place: j + 1,
+						playerName: username,
+						skillTotal: latestSnapshot.data.skills.overall.level,
+						rank: getRank(latestSnapshot.data.skills.overall.level)
+					});
+				}
+			}
+		}
+		//
+		if (competitionToLookAt === 0) {
+			this.setState({
+				currentCompetitionWinners: syntaxHighlight(JSON.stringify(htmlFormatting, null, 2))
+			})
+		}
+		else if (competitionToLookAt === 1) {
+			this.setState({
+				lastCompetitionWinners: syntaxHighlight(JSON.stringify(htmlFormatting, null, 2))
+			})
 		}
 
 		
@@ -173,8 +248,11 @@ class App extends Component {
 			3. tell me what the 1, 2, and 3 competition winners skill totals are
 			4. tell me what the ROTW winner skill total is
 		*/
+
+		alert('Done');
 	}
-	async createCompetition(postWithEventBot = true) {		
+	async createCompetition(postWithEventBot = true) {
+		alert('creating competition');	
 		let startDate = new Date(this.state.startDate),
 			endDate = new Date(this.state.endDate);
 		//
@@ -806,6 +884,7 @@ class App extends Component {
 				</div>
 				<div style={{border: '1px solid white', borderRadius: '4px',}}>
 					<div style={{display: 'flex', justifyContent: 'flex-end'}}>
+						<pre dangerouslySetInnerHTML={{__html:this.state.currentCompetitionWinners}}></pre>
 						<div
 							style={{
 								...styles.Button,
@@ -816,11 +895,12 @@ class App extends Component {
 							}}
 						>
 							{'Click to Check Current Competition'}
-						</div>	
+						</div>
 					</div>
 				</div>
 				<div style={{border: '1px solid white', borderRadius: '4px',}}>
 					<div style={{display: 'flex', justifyContent: 'flex-end'}}>
+					<pre dangerouslySetInnerHTML={{__html:this.state.lastCompetitionWinners}}></pre>
 						<div
 							style={{
 								...styles.Button,
@@ -834,6 +914,7 @@ class App extends Component {
 						</div>	
 					</div>
 				</div>
+				
 			</div>
 		);
 	}
