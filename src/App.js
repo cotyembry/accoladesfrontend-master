@@ -136,11 +136,37 @@ class App extends Component {
 		const competitions = await client.groups.getGroupCompetitions(groupId),
 			{id} = competitions[competitionToLookAt],
 			details = await client.competitions.getCompetitionDetails(id),
-			{participants = []} = details;
+			{
+				participations = [],
+				metrics = [],
+			} = details,
+			values = [],
+			totals = {};
+		for (let i = 0; i < metrics.length; i++) {
+			values.push(metrics[i].metric)
+		}
 		console.log('competition details:', details);
 		for (let i = 0; i < 7; i++) {
-			
+			console.log(participations[i])
+			for (let j = 0; j < participations[i].deltas.length; j++) {
+				if(participations[i].deltas[j].metric === 'total') continue;
+				if (totals.hasOwnProperty(participations[i].playerId) === false) totals[participations[i].playerId] = {};
+				if (totals[participations[i].playerId].hasOwnProperty(participations[i].deltas[j].metric) === false) totals[participations[i].playerId][participations[i].deltas[j].metric] = 0;
+				totals[participations[i].playerId][participations[i].deltas[j].metric] = totals[participations[i].playerId][participations[i].deltas[j].metric] + participations[i].deltas[j].values.gained;
+
+
+			}
 		}
+		console.log('totals =', totals);
+
+		for (let i = 0; i < values.length; i++) {
+			let comp = values[i];
+			let compSorted = Object.keys(totals).sort((a, b) => totals[b][comp] - totals[a][comp]) //.sort((a, b) => b[comp] - a[comp]);
+
+			console.log(comp, 'compsorted =', compSorted);
+		}
+
+		
 		/*
 			1. get 1st, 2nd, and 3rd place winners of the competition
 			2. get winner of the ROTW
