@@ -921,7 +921,7 @@ class App extends Component {
 				</div>
 				<div style={{border: '1px solid white', borderRadius: '4px',}}>
 					<div style={{display: 'flex', justifyContent: 'flex-end'}}>
-						<pre dangerouslySetInnerHTML={{__html:this.state.currentCompetitionWinners}}></pre>
+						<pre style={styles.wrapText} dangerouslySetInnerHTML={{__html:this.state.currentCompetitionWinners}}></pre>
 						<div className='loader' style={{position: 'absolute', display: this.state.loaderDisplay2}}/>
 						<div
 							style={{
@@ -943,7 +943,7 @@ class App extends Component {
 				</div>
 				<div style={{border: '1px solid white', borderRadius: '4px',}}>
 					<div style={{display: 'flex', justifyContent: 'flex-end'}}>
-						<pre dangerouslySetInnerHTML={{__html:this.state.lastCompetitionWinners}}></pre>
+						<pre style={styles.wrapText} dangerouslySetInnerHTML={{__html:this.state.lastCompetitionWinners}}></pre>
 						<div className='loader' style={{position: 'absolute', display: this.state.loaderDisplay3}}/>
 						<div
 							style={{
@@ -964,7 +964,7 @@ class App extends Component {
 				</div>
 				<div style={{border: '1px solid white', borderRadius: '4px',}}>
 					<div style={{display: 'flex', justifyContent: 'flex-end'}}>
-						<pre dangerouslySetInnerHTML={{__html:this.state.competitionBeforeLast}}></pre>
+						<pre style={styles.wrapText} dangerouslySetInnerHTML={{__html:this.state.competitionBeforeLast}}></pre>
 						<div className='loader' style={{position: 'absolute', display: this.state.loaderDisplay4}}/>
 						<div
 							style={{
@@ -1165,6 +1165,11 @@ const styles = {
 		textDecoration: 'none',
 		display: 'inline-block',
 		fontSize: '16px',
+	},
+	wrapText: {
+		whiteSpace: 'pre-wrap',		/* preserve spaces/tabs and wrap when needed */
+		wordWrap: 'break-word',		/* break long words */
+		wordBreak: 'break-all',		/* optional: break at any character */
 	}
 }
 
