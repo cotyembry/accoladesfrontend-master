@@ -198,8 +198,7 @@ class App extends Component {
 		// 	values.push(metrics[i].metric)
 		// }
 		// console.log('competition details:', details);
-		for (let i = 0; i < 7; i++) {
-			// console.log(participations[i])
+		for (let i = 0; i < participations.length; i++) {
 			for (let j = 0; j < participations[i].deltas.length; j++) {
 				let metricToUse = 
 					participations[i].deltas[j].metric === Metric.TOMBS_OF_AMASCUT
@@ -228,7 +227,6 @@ class App extends Component {
 			let compSorted = Object.keys(totals).sort((a, b) => totals[b][comp] - totals[a][comp]) //.sort((a, b) => b[comp] - a[comp]);
 
 			for (let j = 0; j < lookahead && j < compSorted.length; j++) {
-
 				let playerDetails = await client.players.getPlayerDetailsById(compSorted[j]),
 				{
 					latestSnapshot = {},
@@ -263,6 +261,8 @@ class App extends Component {
 			})
 		}
 		else if (competitionToLookAt === 1) {
+			//last competition
+			//@TODO - maybe interact with discord bot to add new members to the boss of the week winner category (think about making a ROTW category too)
 			this.setState({
 				lastCompetitionWinners: syntaxHighlight(JSON.stringify(htmlFormatting, null, 2)),
 				loaderDisplay3: 'none',
