@@ -173,6 +173,7 @@ class App extends Component {
 			endDate: convertToLocalDateTimeFromUTC(getSaturdayAfterSunday(getThisSundayMidnight())),
 			lastCompetitionWinners: '',
 			currentCompetitionWinners: '',
+			competitionBeforeLast: '',
 		}
 	}
 	async componentDidMount() {
@@ -238,6 +239,11 @@ class App extends Component {
 		else if (competitionToLookAt === 1) {
 			this.setState({
 				lastCompetitionWinners: syntaxHighlight(JSON.stringify(htmlFormatting, null, 2))
+			})
+		}
+		else if (competitionToLookAt === 2) {
+			this.setState({
+				competitionBeforeLast: syntaxHighlight(JSON.stringify(htmlFormatting, null, 2))
 			})
 		}
 
@@ -914,7 +920,22 @@ class App extends Component {
 						</div>	
 					</div>
 				</div>
-				
+				<div style={{border: '1px solid white', borderRadius: '4px',}}>
+					<div style={{display: 'flex', justifyContent: 'flex-end'}}>
+					<pre dangerouslySetInnerHTML={{__html:this.state.competitionBeforeLast}}></pre>
+						<div
+							style={{
+								...styles.Button,
+							}}
+							tooltip='check competition before last winners'
+							onClick={async () => {
+								this.checkCompetition(2)
+							}}
+						>
+							{'Click to Check Competition before Last\'s winners'}
+						</div>	
+					</div>
+				</div>
 			</div>
 		);
 	}
