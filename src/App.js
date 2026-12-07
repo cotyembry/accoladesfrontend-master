@@ -268,7 +268,6 @@ class App extends Component {
 
 		
 		/*
-			@TODO
 			1. get 1st, 2nd, and 3rd place winners of the competition
 			2. get winner of the ROTW
 			3. tell me what the 1, 2, and 3 competition winners skill totals are
