@@ -224,10 +224,8 @@ class App extends Component {
 		for (let i = 0; i < keys.length; i++) {
 			let comp = keys[i];
 			let compSorted = Object.keys(totals).sort((a, b) => totals[b][comp] - totals[a][comp]) //.sort((a, b) => b[comp] - a[comp]);
-			let lookahead = 3;
+			let lookahead = (comp === 'toa' || comp === 'tfa' || comp === 'cox' || comp === 'tob') ? 1 : 3;
 			for (let j = 0; j < lookahead && j < compSorted.length; j++) {
-				if ((comp === 'toa' || comp === 'tfa' || comp === 'cox' || comp === 'tob') && j > 0) break;
-
 				let playerDetails = await client.players.getPlayerDetailsById(compSorted[j]),
 				{
 					latestSnapshot = {},
@@ -235,20 +233,21 @@ class App extends Component {
 				} = playerDetails;
 
 				if (totals[compSorted[j]][comp] > 0) {
-					htmlFormatting.push({
-						compName: comp,
-						place: j + 1,
-						playerName: username,
-						skillTotal: latestSnapshot.data.skills.overall.level,
-						rank: getRank(latestSnapshot.data.skills.overall.level),
-						gained: totals[compSorted[j]][comp]
-					});
 					if (j === lookahead - 1) {
 						//does next value tie with current value
 						if (typeof compSorted[j + 1] !== 'undefined' && totals[compSorted[j]][comp] === totals[compSorted[j + 1]][comp]) {
 							lookahead = lookahead + 1;
 						}
 					}
+					htmlFormatting.push({
+						compName: comp,
+						place: j + 1,
+						playerName: username,
+						playerId: compSorted[j],
+						skillTotal: latestSnapshot.data.skills.overall.level,
+						rank: getRank(latestSnapshot.data.skills.overall.level),
+						gained: totals[compSorted[j]][comp]
+					});
 				}
 				//
 				//
