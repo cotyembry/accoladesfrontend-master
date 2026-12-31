@@ -1,8 +1,9 @@
-import logo from './logo.svg';
+// import logo from './logo.svg';
 import './App.css';
 import { WOMClient, Metric, METRICS, CompetitionStatus } from '@wise-old-man/utils';
 import {Component, useState} from 'react';
 import {getRaidOfTheWeek} from './utility.js';
+// import { request } from 'undici'
 
 const client = new WOMClient({
 	apiKey: 'f2lt6fmp4e6yipahvm47sbld',
@@ -10,6 +11,23 @@ const client = new WOMClient({
 }),
 groupId = 5404;
 
+function downloadFile(text, filename) {
+  const blob = new Blob([text], {
+    type: "text/plain"
+  });
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+
+  document.body.appendChild(link);
+  link.click();
+
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
 
 function syntaxHighlight(json) {
   json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -178,6 +196,29 @@ class App extends Component {
 			loaderDisplay2: 'none',
 			loaderDisplay3: 'none',
 			loaderDisplay4: 'none',
+			loaderDisplay5: 'none',
+			runeprofileClogChecks: [
+				'not mythic',
+				'mor-ul-rick',
+				'zuk season',
+				'zlik',
+				'blindingfury',
+				'f3 dagger92',
+				//
+				'shoresy nla',
+				'shid pantly',
+				'doxus',
+				'mahooki',
+				'smol heredih',
+				//
+				'sawyer 07',
+				'editz',
+				'steepled01',
+				'jirb',
+				'raddude6667',
+
+
+			].join('\n'),
 		}
 	}
 	async componentDidMount() {
@@ -707,6 +748,63 @@ class App extends Component {
 		// let value = e.nativeEvent.data;
 		this.setState({competitionTitleName: e.target.value,});
 	}
+	checkCollectionLogs = async () => {
+		// console.log(this.state.text.split('\n'));
+		let users = this.state.runeprofileClogChecks.split('\n'),
+			allClogs = [];
+
+		// 
+
+		// for (let i = 0; i < users.length; i++) {
+			// let username = users[i];
+			let test = false;
+		for (const username of users) {
+			
+			let res = await fetch(
+				`https://api.runeprofile.com/v1/accounts/${username}/collection-log`
+			);
+			
+
+			const reader = res.body.getReader();
+			const decoder = new TextDecoder();
+			let fullText = '';
+
+			while (true) {
+				const { value, done } = await reader.read();
+
+				if (done) break;
+
+				const text = decoder.decode(value, { stream: true });
+
+				// console.log(text);
+				// allClogs.push({username, data: text});
+				// if (test === false) console.log(text); test = true;
+				// allClogs['username'] = username;
+				// allClogs.push({username, data: text});
+				fullText = fullText + text;
+			}
+
+			allClogs.push({username, data: JSON.parse(fullText)});
+			
+
+				// const { statusCode, body } = await request(`https://api.runeprofile.com/v1/accounts/${username}/collection-log`)
+
+				// console.log({statusCode, body})
+		}
+
+		// console.log(allClogs)
+		// downloadFile(JSON.stringify(allClogs), 'collectionlogs.json');
+		const dateTime = new Date()
+			.toLocaleString("sv-SE")
+			.replace(" ", "_")
+			.replace(/:/g, "-");
+		//
+		downloadFile(JSON.stringify(allClogs), `collection_logs_${dateTime}.json`);
+		this.setState({
+			loaderDisplay5: 'none',
+		})
+		//
+	}
 	render() {
 		const handleSelection = (value) => {
 			this.setState({
@@ -983,6 +1081,61 @@ class App extends Component {
 						</div>	
 					</div>
 				</div>
+				<div style={{border: '1px solid white', borderRadius: '4px', display: 'flex',}}>
+					<div style={{display: 'flex', justifyContent: 'flex-start', flexDirection: 'column', width: '100%'}}>
+						<div style={{display: 'flex', width: '50%'}}>
+							<pre style={styles.wrapText} dangerouslySetInnerHTML={{__html:this.state.competitionBeforeLast}}></pre>
+							<div className='loader' style={{position: 'absolute', display: this.state.loaderDisplay4}}/>
+							
+						</div>
+						<div style={{display: 'flex', width: '50%'}}>
+							<pre style={styles.wrapText} dangerouslySetInnerHTML={{__html:this.state.competitionBeforeLast}}></pre>
+							<div className='loader' style={{position: 'absolute', display: this.state.loaderDisplay4}}/>
+							<textarea
+								style={{
+									display: 'flex',
+									width: '100%',
+									height: '200px',
+									boxSizing: 'border-box',
+								}}
+								// tooltip='check competition before last winners'
+								onChange={(event) => {
+									this.setState({
+										runeprofileClogChecks: event.target.value
+									});
+								}}
+								placeholder='type in game names to get collection log of'
+								value={this.state.runeprofileClogChecks}
+							/>
+						</div>
+						<div style={{display: 'flex', width: '100%'}}>
+							{/* <pre
+								style={{
+									...styles.textArea,
+									display: 'flex',
+								}}	
+							>
+								{this.state.text}
+							</pre>	 */}
+							<div
+								style={{
+									...styles.Button,
+								}}
+								tooltip='check competition before last winners'
+								onClick={() => {
+									this.setState({
+										loaderDisplay5: '',
+									}, () => {
+										this.checkCollectionLogs();
+									})
+								}}
+							>
+								<div className='loader' style={{position: 'absolute', display: this.state.loaderDisplay5}}/>
+								{'Click to Check Collection Logs'}
+							</div>
+						</div>
+					</div>
+				</div>
 			</div>
 		);
 	}
@@ -1170,6 +1323,10 @@ const styles = {
 		whiteSpace: 'pre-wrap',		/* preserve spaces/tabs and wrap when needed */
 		wordWrap: 'break-word',		/* break long words */
 		wordBreak: 'break-all',		/* optional: break at any character */
+	},
+	textArea: {
+		textAlign: 'left',
+		width: '50%'
 	}
 }
 
