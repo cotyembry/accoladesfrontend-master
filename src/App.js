@@ -785,11 +785,7 @@ class App extends Component {
 			}
 
 			allClogs.push({username, data: JSON.parse(fullText)});
-			
-
-				// const { statusCode, body } = await request(`https://api.runeprofile.com/v1/accounts/${username}/collection-log`)
-
-				// console.log({statusCode, body})
+			//
 		}
 
 		// console.log(allClogs)
