@@ -25,6 +25,7 @@ async function getBase64BingoBoardCompletion() {
     let allUsersDataBeforeCompetitionStart = await getObjectFromData(dataArray);
     let currentLogs = await getCurrentLogs(usersToGetFromRuneProfile);
 
+    /**@TODO - `getObjectFromData` needs to be refactored for a more general use on next bingo */
     let allUsersCurrentData = await getObjectFromData(JSON.parse(currentLogs));
 
     // console.log(JSON.stringify(combineTeams(JSON.stringify(allUsersCurrentData), teams, teamNames)))
