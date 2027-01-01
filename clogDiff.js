@@ -14,78 +14,6 @@ let {
 const {tileRequirements,} = require('./constants.js');
 
 
-// Add tile names to comparison results.
-function addTileNames(comparison, tileDefinitions) {
-    const result = {};
-
-    for (const [username, tiles] of Object.entries(comparison)) {
-        result[username] = {};
-
-        for (const [tileNumber, difference] of Object.entries(tiles)) {
-            const tileDefinition = tileDefinitions[tileNumber];
-
-            if (!tileDefinition) continue;
-
-            if (typeof difference === "object" && difference !== null) {
-                result[username][tileNumber] = {
-                    ...difference,
-                    tileName: tileDefinition.tileName
-                };
-            } else {
-                result[username][tileNumber] = {
-                    difference: difference,
-                    tileName: tileDefinition.tileName
-                };
-            }
-        }
-    }
-
-    return result;
-}
-
-
-
-function addCompletionStatus(diffedJson, tileRequirements) {
-    const result = {};
-
-    for (const [username, tiles] of Object.entries(diffedJson)) {
-        result[username] = {};
-
-        for (const [tileNumber, tileData] of Object.entries(tiles)) {
-            const requirement = tileRequirements[tileNumber];
-
-            if (!requirement) {
-                result[username][tileNumber] = {
-                    ...tileData,
-                    hasCompleted: false
-                };
-                continue;
-            }
-
-            // Tile 1 has multiple nested item counters.
-            // Other tiles have a single numeric difference.
-            const progress =
-                typeof tileData === "object" && tileData !== null
-                    ? tileData
-                    : tileData.difference ?? 0;
-
-            const hasCompleted = requirement(progress);
-
-            result[username][tileNumber] = {
-                ...(
-                    typeof tileData === "object" && tileData !== null
-                        ? tileData
-                        : { difference: tileData.difference }
-                ),
-                hasCompleted
-            };
-        }
-    }
-
-    return result;
-}
-
-
 const teams = [
         [
             'zuk season',
@@ -130,8 +58,6 @@ async function getBase64BingoBoardCompletion() {
     // console.log(JSON.stringify(completedResults, null, 4));
     return base64Image;
 }
-
-
 
 
 module.exports = getBase64BingoBoardCompletion;
