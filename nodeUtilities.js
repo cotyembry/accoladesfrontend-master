@@ -1,7 +1,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const {bingoBosses, itemIds} = require('./constants.js');
+const {bingoBosses, itemIds, tileCountMap} = require('./constants.js');
 
 
 module.exports.readJsonFile = async function readJsonFile(filePath) {
@@ -165,13 +165,13 @@ module.exports.combineTeams = function combineTeams(playerDataTemp, teams, teamN
     return combinedTeams;
 }
 
-module.exports.addTeamCompletion = function addTeamCompletion(combinedTeams, tileRequirements) {
+module.exports.addTeamCompletion = function addTeamCompletion(combinedTeams, tileKeys) {
     const results = {};
 
     for (const [teamName, teamData] of Object.entries(combinedTeams)) {
         results[teamName] = {};
 
-        // Ensure all 25 tiles exist
+        // Ensure all 25 tiles exist.
         for (let i = 1; i <= 25; i++) {
             const tileNumber = String(i);
             const tileData = teamData[tileNumber] ?? 0;
@@ -181,10 +181,30 @@ module.exports.addTeamCompletion = function addTeamCompletion(combinedTeams, til
                     ? { ...tileData }
                     : { difference: tileData };
 
-            updatedTileData.hasCompleted =
-                tileRequirements[tileNumber]
-                    ? tileRequirements[tileNumber](tileData)
-                    : false;
+            const tileConfig = tileKeys[tileNumber];
+
+            let hasCompleted = false;
+
+            if (
+                tileConfig &&
+                Array.isArray(tileConfig.valuesMap) &&
+                Array.isArray(tileConfig.keysMap)
+            ) {
+                hasCompleted = tileConfig.keysMap.some((key, index) => {
+                    const requiredValue = tileConfig.valuesMap[index];
+
+                    const currentValue =
+                        typeof tileData === "object" && tileData !== null
+                            ? tileData[key] ?? 0
+                            : key === 0
+                                ? tileData
+                                : 0;
+
+                    return currentValue >= requiredValue;
+                });
+            }
+
+            updatedTileData.hasCompleted = hasCompleted;
 
             results[teamName][tileNumber] = updatedTileData;
         }
@@ -192,6 +212,8 @@ module.exports.addTeamCompletion = function addTeamCompletion(combinedTeams, til
 
     return results;
 }
+
+
 
 
 module.exports.getCurrentLogs = async function getCurrentLogs() {
@@ -630,39 +652,42 @@ module.exports.getObjectFromData = async function getObjectFromData(dataArray) {
     return allUsers;
 }
 
-module.exports.generateTeamFractions = function generateTeamFractions(teamData, tileRequirements) {
+module.exports.generateTeamFractions = function generateTeamFractions(teamData, tileCountMap) {
     const result = {};
 
     for (const [teamName, tiles] of Object.entries(teamData || {})) {
         result[teamName] = {};
 
-        for (const [tileNumber, tileValue] of Object.entries(tiles || {})) {
-            const requirement = tileRequirements[tileNumber];
+        for (const [tileNumber, tileData] of Object.entries(tiles || {})) {
+            const requirement = tileCountMap[tileNumber];
 
-            // Skip tiles without a defined requirement.
-            if (requirement === undefined) {
+            if (!requirement) continue;
+
+            const { valuesMap, keysMap } = requirement;
+
+            if (
+                !Array.isArray(valuesMap) ||
+                !Array.isArray(keysMap) ||
+                valuesMap.length !== keysMap.length
+            ) {
                 continue;
             }
 
-            // Handle nested tile objects.
-            if (
-                typeof tileValue === "object" &&
-                tileValue !== null &&
-                !Array.isArray(tileValue)
-            ) {
-                result[teamName][tileNumber] = {};
+            const tileFractions = {};
 
-                for (const [itemKey, requiredValue] of Object.entries(requirement)) {
-                    const numerator = tileValue[itemKey] ?? 0;
+            for (let i = 0; i < valuesMap.length; i++) {
+                const itemKey = keysMap[i];
+                const denominator = valuesMap[i];
 
-                    result[teamName][tileNumber][itemKey] =
-                        `${numerator}/${requiredValue}`;
-                }
-            } else {
-                // Handle regular numeric tile values.
-                result[teamName][tileNumber] =
-                    `${tileValue}/${requirement}`;
+                const numerator =
+                    itemKey === 0
+                        ? (typeof tileData === "number" ? tileData : 0)
+                        : (tileData?.[itemKey] ?? 0);
+
+                tileFractions[itemKey] = `${numerator}/${denominator}`;
             }
+
+            result[teamName][tileNumber] = tileFractions;
         }
     }
 

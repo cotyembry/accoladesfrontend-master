@@ -13,7 +13,7 @@ let {
 } = require('./nodeUtilities.js');
 
 const {
-    tileRequirements, teams, teamNames, tileMap,
+    teams, teamNames, tileMap,
     tileCountMap,
 } = require('./constants.js');
 
@@ -26,10 +26,12 @@ async function getBase64BingoBoardCompletion() {
 
     let allUsersCurrentData = await getObjectFromData(JSON.parse(currentLogs));
 
+    // console.log(JSON.stringify(combineTeams(JSON.stringify(allUsersCurrentData), teams, teamNames)))
+
     const differences = compareJson(combineTeams(JSON.stringify(allUsersCurrentData), teams, teamNames), combineTeams(allUsersDataBeforeCompetitionStart, teams, teamNames));
 
     let fractions = generateTeamFractions(differences, tileCountMap);
-    const completedResults = addTeamCompletion(differences, tileRequirements)
+    const completedResults = addTeamCompletion(differences, tileCountMap)
 
     // console.log(JSON.stringify(fractions, null, 4));
 

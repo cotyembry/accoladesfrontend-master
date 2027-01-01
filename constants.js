@@ -281,69 +281,73 @@ tileMap = {
   }
 },
 tileCountMap = {
-    "1": {
-      gauntletSeedsSum: 6,
-      enhancedSeedSum: 1
+    "1": {                                              //for tile # 1
+      valuesMap: [6, 1],                                 //i.e. requires a change/difference/gained of 6 mapped to the key 'gauntletSeedsSum' OR requires a change/difference/gained of 1 mapped to the key 'enhandedSeedSum' to return as `hasCompleted: true`
+      keysMap: ['gauntletSeedsSum', 'enhancedSeedSum']
     },
-    "2":  2,
-    "3":  3,
-    "4":  2,
-    "5":  1,
-    "6":  4,
-    "7":  1,
-    "8":  1,
-    "9":  1,
-    "10":  1,
-    "11":  1,
-    "12":  1,
-    "13":  1,
-    "14":  1,
-    "15":  1,
-    "16":  1,
-    "17":  1,
-    "18":  1,
-    "19":  3,
-    "20":  1,
-    "21":  2,
-    "22":  2,
-    "23":  2,
-    "24":  1,
-    "25":  1
+    "2": {                                              //for tile # 2 etc
+      valuesMap: [2],                                   //i.e. a value 2 is required mapped to the two mapped to the key 0
+      keysMap: [0]
+    },
+    "3":  {valuesMap: [3], keysMap: [0]},
+    "4":  {valuesMap: [2], keysMap: [0]},
+    "5":  {valuesMap: [1], keysMap: [0]},
+    "6":  {valuesMap: [4], keysMap: [0]},
+    "7":  {valuesMap: [1], keysMap: [0]},
+    "8":  {valuesMap: [1], keysMap: [0]},
+    "9":  {valuesMap: [1], keysMap: [0]},
+    "10": {valuesMap:  [1], keysMap: [0]},
+    "11": {valuesMap:  [1], keysMap: [0]},
+    "12": {valuesMap:  [1], keysMap: [0]},
+    "13": {valuesMap:  [1], keysMap: [0]},
+    "14": {valuesMap:  [1], keysMap: [0]},
+    "15": {valuesMap:  [1], keysMap: [0]},
+    "16": {valuesMap:  [1], keysMap: [0]},
+    "17": {valuesMap:  [1], keysMap: [0]},
+    "18": {valuesMap:  [1], keysMap: [0]},
+    "19": {valuesMap:  [3], keysMap: [0]},
+    "20": {valuesMap:  [1], keysMap: [0]},
+    "21": {valuesMap:  [2], keysMap: [0]},
+    "22": {valuesMap:  [2], keysMap: [0]},
+    "23": {valuesMap:  [2], keysMap: [0]},
+    "24": {valuesMap:  [1], keysMap: [0]},
+    "25": {valuesMap:  [1], keysMap: [0]}
 },
+/*
 tileRequirements = {
-    "1": (data) =>
-        (data.gauntletSeedsSum ?? 0) >= 6 ||
-        (data.enhancedSeedSum ?? 0) >= 1,
+    "1": (data) => {
 
-    "2": (data) => {
-            
-        return data >= 2
-        
+       return (data[0] ?? 0) >= 6 || (data[1] ?? 0) >= 1
     },
-    "3": (data) => data >= 3,
-    "4": (data) => data >= 2,
-    "5": (data) => data >= 1,
-    "6": (data) => data >= 4,
-    "7": (data) => data >= 1,
-    "8": (data) => data >= 1,
-    "9": (data) => data >= 1,
-    "10": (data) => data >= 1,
-    "11": (data) => data >= 1,
-    "12": (data) => data >= 1,
-    "13": (data) => data >= 1,
-    "14": (data) => data >= 1,
-    "15": (data) => data >= 1,
-    "16": (data) => data >= 1,
-    "17": (data) => data >= 1,
-    "18": (data) => data >= 1,
-    "19": (data) => data >= 3,
-    "20": (data) => data >= 1,
-    "21": (data) => data >= 2,
-    "22": (data) => data >= 2,
-    "23": (data) => data >= 2,
-    "24": (data) => data >= 1,
-    "25": (data) => data >= 1
-},teams = [
+    "2": (data) => {
+        return data[0] >= 2
+    },
+    "3": (data) =>  (data[0] ?? 0) >= 3,
+    "4": (data) =>  (data[0] ?? 0) >= 2,
+    "5": (data) =>  (data[0] ?? 0) >= 1,
+    "6": (data) =>  (data[0] ?? 0) >= 4,
+    "7": (data) =>  (data[0] ?? 0) >= 1,
+    "8": (data) =>  (data[0] ?? 0) >= 1,
+    "9": (data) =>  (data[0] ?? 0) >= 1,
+    "10": (data) => ( data[0] ?? 0) >= 1,
+    "11": (data) => ( data[0] ?? 0) >= 1,
+    "12": (data) => ( data[0] ?? 0) >= 1,
+    "13": (data) => ( data[0] ?? 0) >= 1,
+    "14": (data) => ( data[0] ?? 0) >= 1,
+    "15": (data) => ( data[0] ?? 0) >= 1,
+    "16": (data) => ( data[0] ?? 0) >= 1,
+    "17": (data) => ( data[0] ?? 0) >= 1,
+    "18": (data) => ( data[0] ?? 0) >= 1,
+    "19": (data) => ( data[0] ?? 0) >= 3,
+    "20": (data) => ( data[0] ?? 0) >= 1,
+    "21": (data) => ( data[0] ?? 0) >= 2,
+    "22": (data) => ( data[0] ?? 0) >= 2,
+    "23": (data) => ( data[0] ?? 0) >= 2,
+    "24": (data) => ( data[0] ?? 0) >= 1,
+    "25": (data) => ( data[0] ?? 0) >= 1
+},
+*/
+teams = [
         [
             'zuk season',
             'not mythic',
@@ -375,7 +379,6 @@ module.exports = {
     bingoBosses,
     itemIds,
     tileMap,
-    tileRequirements,
     teams,
     teamNames,
     tileCountMap,
