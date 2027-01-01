@@ -789,9 +789,22 @@ function addCompletionStatus(diffedJson, tileRequirements) {
 
 
 function combineTeams(playerData, teams, teamNames) {
+    
+    // let playerData = JSON.parse(playerData2);
+    // let playerData = JSON.parse(JSON.stringify(playerData2));
+    
+
+    // console.log(playerData);
+    // if (typeof playerData === 'string') {
+    //     console.log(playerData)
+    // }
+    
     if (teams.length !== teamNames.length) {
         throw new Error("Teams and teamNames must have the same length.");
     }
+
+    
+
 
     // Create a case-insensitive username lookup
     const playerLookup = new Map(
@@ -961,21 +974,98 @@ let teams = [
             'steepled01'
         ]
     ];
-    const teamNames = ["team 1", "team 2", 'team 3'];
+    const teamNames = ["Andrew", "Shoresy", 'Randy'];
+
+async function getCurrentLogs() {
+    let users = [
+				'not mythic',
+				'mor-ul-rick',
+				'zuk season',
+				'zlik',
+				'blindingfury',
+				'f3 dagger92',
+				//
+				'shoresy nla',
+				'shid pantly',
+				'doxus',
+				'mahooki',
+				'smol heredih',
+				//
+				'sawyer 07',
+				'editz',
+				'steepled01',
+				'jirb',
+				'raddude6667',
+			],
+			allClogs = [];
+
+		// 
+
+		// for (let i = 0; i < users.length; i++) {
+			// let username = users[i];
+			let test = false;
+		for (const username of users) {
+			
+			let res = await fetch(
+				`https://api.runeprofile.com/v1/accounts/${username}/collection-log`
+			);
+			
+
+			const reader = res.body.getReader();
+			const decoder = new TextDecoder();
+			let fullText = '';
+
+			while (true) {
+				const { value, done } = await reader.read();
+
+				if (done) break;
+
+				const text = decoder.decode(value, { stream: true });
+
+				// console.log(text);
+				// allClogs.push({username, data: text});
+				// if (test === false) console.log(text); test = true;
+				// allClogs['username'] = username;
+				// allClogs.push({username, data: text});
+				fullText = fullText + text;
+			}
+
+			allClogs.push({username, data: JSON.parse(fullText)});
+			//
+		}
+
+		// console.log(allClogs)
+		// downloadFile(JSON.stringify(allClogs), 'collectionlogs.json');
+		const dateTime = new Date()
+			.toLocaleString("sv-SE")
+			.replace(" ", "_")
+			.replace(/:/g, "-");
+		//
+        // console.log('before return:', {allClogs})
+        //
+		return JSON.stringify(allClogs);
+}
 
 async function getBase64BingoBoardCompletion() {
     // const dataArray = await readJsonFile("./clog1.json");
-    
     // let allUsersDataBeforeCompetitionStart = await getObjectFromData("C:/Developer/Accolades/accoladesfrontend-master/clog1.json");
-
     // let allUsersCurrentData = await getObjectFromData("C:/Developer/Accolades/accoladesfrontend-master/clog2.json");
-    let allUsersDataBeforeCompetitionStart = await getObjectFromData("./beforeCompetitionStart.json");
+    
 
-    let allUsersCurrentData = await getObjectFromData("./currentClogs.json");
+    let allUsersDataBeforeCompetitionStart = await getObjectFromData("./beforeCompetitionStart.json");
+    // let allUsersCurrentDataWorks = await getObjectFromData("./currentClogs.json");
+    let allUsersCurrentData = await getCurrentLogs();
+
+    // console.log(typeof allUsersCurrentDataWorks);
+
+    // console.log(allUsersCurrentData)
+
+
+
 
     // console.log(JSON.stringify(allUsersCurrentData, null, 4));
 
-    const differences = compareJson(combineTeams(allUsersCurrentData, teams, teamNames), combineTeams(allUsersDataBeforeCompetitionStart, teams, teamNames));
+    const differences = compareJson(combineTeams(JSON.parse(allUsersCurrentData), teams, teamNames), combineTeams(allUsersDataBeforeCompetitionStart, teams, teamNames));
 
 
 
