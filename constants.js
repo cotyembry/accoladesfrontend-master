@@ -347,32 +347,52 @@ tileRequirements = {
     "25": (data) => ( data[0] ?? 0) >= 1
 },
 */
+usersToGetFromRuneProfile = [
+  'not mythic',
+  'mor-ul-rick',
+  'zuk season',
+  'zlik',
+  'blindingfury',
+  'f3 dagger92',
+  //
+  'shoresy nla',
+  'shid pantly',
+  'doxus',
+  'mahooki',
+  'smol heredih',
+  //
+  'sawyer 07',
+  'editz',
+  'steepled01',
+  'jirb',
+  'raddude6667',
+],
 teams = [
-        [
-            'zuk season',
-            'not mythic',
-            'f3 dagger 92',
-            'blindingfury',
-            'mor-ul-rick',
-            'zlik'
-        ],
-        [
-            'doxus',
-            'smol heredih',
-            'mahooki',
-            'shid pantly',
-            'shoresy nla'
-        ],
-        [
-            'editz',
-            'halfaplanet',
-            'jirb',
-            'raddude6667',
-            'sawyer 07',
-            'steepled01'
-        ]
-    ],
-    teamNames = ["Andrew", "Shoresy", 'Randy'];
+  [
+    'zuk season',
+    'not mythic',
+    'f3 dagger 92',
+    'blindingfury',
+    'mor-ul-rick',
+    'zlik'
+  ],
+  [
+    'doxus',
+    'smol heredih',
+    'mahooki',
+    'shid pantly',
+    'shoresy nla'
+  ],
+  [
+    'editz',
+    'halfaplanet',
+    'jirb',
+    'raddude6667',
+    'sawyer 07',
+    'steepled01'
+  ]
+],
+teamNames = ["Andrew", "Shoresy", 'Randy'];  
 
 
 module.exports = {
@@ -382,4 +402,5 @@ module.exports = {
     teams,
     teamNames,
     tileCountMap,
+    usersToGetFromRuneProfile,
 }

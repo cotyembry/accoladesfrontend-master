@@ -15,6 +15,7 @@ let {
 const {
     teams, teamNames, tileMap,
     tileCountMap,
+    usersToGetFromRuneProfile,
 } = require('./constants.js');
 
 
@@ -22,7 +23,7 @@ async function getBase64BingoBoardCompletion() {
     const dataArray = await readJsonFile("./beforeCompetitionStart.json");
 
     let allUsersDataBeforeCompetitionStart = await getObjectFromData(dataArray);
-    let currentLogs = await getCurrentLogs();
+    let currentLogs = await getCurrentLogs(usersToGetFromRuneProfile);
 
     let allUsersCurrentData = await getObjectFromData(JSON.parse(currentLogs));
 

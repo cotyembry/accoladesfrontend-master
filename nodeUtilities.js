@@ -216,35 +216,15 @@ module.exports.addTeamCompletion = function addTeamCompletion(combinedTeams, til
 
 
 
-module.exports.getCurrentLogs = async function getCurrentLogs() {
-    let users = [
-				'not mythic',
-				'mor-ul-rick',
-				'zuk season',
-				'zlik',
-				'blindingfury',
-				'f3 dagger92',
-				//
-				'shoresy nla',
-				'shid pantly',
-				'doxus',
-				'mahooki',
-				'smol heredih',
-				//
-				'sawyer 07',
-				'editz',
-				'steepled01',
-				'jirb',
-				'raddude6667',
-			],
-			allClogs = [];
+module.exports.getCurrentLogs = async function getCurrentLogs(usersToGetFromRuneProfile) {
+    let allClogs = [];
 
 		// 
 
 		// for (let i = 0; i < users.length; i++) {
 			// let username = users[i];
 			let test = false;
-		for (const username of users) {
+		for (const username of usersToGetFromRuneProfile) {
 			
 			let res = await fetch(
 				`https://api.runeprofile.com/v1/accounts/${username}/collection-log`
