@@ -313,7 +313,32 @@ tileRequirements = {
     "23": (data) => data >= 2,
     "24": (data) => data >= 1,
     "25": (data) => data >= 1
-};
+},teams = [
+        [
+            'zuk season',
+            'not mythic',
+            'f3 dagger 92',
+            'blindingfury',
+            'mor-ul-rick',
+            'zlik'
+        ],
+        [
+            'doxus',
+            'smol heredih',
+            'mahooki',
+            'shid pantly',
+            'shoresy nla'
+        ],
+        [
+            'editz',
+            'halfaplanet',
+            'jirb',
+            'raddude6667',
+            'sawyer 07',
+            'steepled01'
+        ]
+    ],
+    teamNames = ["Andrew", "Shoresy", 'Randy'];
 
 
 module.exports = {
@@ -321,4 +346,6 @@ module.exports = {
     itemIds,
     tileMap,
     tileRequirements,
+    teams,
+    teamNames,
 }
