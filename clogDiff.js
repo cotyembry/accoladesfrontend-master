@@ -53,7 +53,7 @@ async function getBase64BingoBoardCompletion() {
 
     const completedResults = addTeamCompletion(differences, tileRequirements)
 
-    const base64Image = await generateBingoPng(completedResults);
+    const base64Image = generateBingoPng(completedResults);
 
     // console.log(JSON.stringify(completedResults, null, 4));
     return base64Image;
