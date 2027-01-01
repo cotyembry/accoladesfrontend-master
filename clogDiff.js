@@ -184,14 +184,16 @@ raid items:
   { id: 19529, name: 'Zenyte shard', quantity: 0 },
 */
 
-async function getObjectFromData(fileNameAbsolutePath) {
+async function getObjectFromData(dataArray) {
 
+    // console.log(JSON.stringify(dataArray))
     let allUsers = [];
 
-    const dataArray = await readJsonFile(fileNameAbsolutePath);
+    
     
     let logged = false;
     for (userData of dataArray) {
+        // console.log(userData);
         let {username, data} = userData,
         {tabs = []} = data;
         
@@ -788,8 +790,11 @@ function addCompletionStatus(diffedJson, tileRequirements) {
 
 
 
-function combineTeams(playerData, teams, teamNames) {
-    
+function combineTeams(playerDataTemp, teams, teamNames) {
+    let playerData = playerDataTemp;
+    if (typeof playerDataTemp === 'string'){
+        playerData = JSON.parse(playerDataTemp);
+    }
     // let playerData = JSON.parse(playerData2);
     // let playerData = JSON.parse(JSON.stringify(playerData2));
     
@@ -1052,27 +1057,34 @@ async function getBase64BingoBoardCompletion() {
     // let allUsersCurrentData = await getObjectFromData("C:/Developer/Accolades/accoladesfrontend-master/clog2.json");
     
 
-    let allUsersDataBeforeCompetitionStart = await getObjectFromData("./beforeCompetitionStart.json");
+    const dataArray = await readJsonFile("./beforeCompetitionStart.json");
+
+    // console.log(JSON.stringify(dataArray));
+
+
+    let allUsersDataBeforeCompetitionStart = await getObjectFromData(dataArray);
     // let allUsersCurrentDataWorks = await getObjectFromData("./currentClogs.json");
-    let allUsersCurrentData = await getCurrentLogs();
+
+    // console.log('1', allUsersDataBeforeCompetitionStart);
+
+    let currentLogs = await getCurrentLogs();
+
+
+    let allUsersCurrentData = await getObjectFromData(JSON.parse(currentLogs));
 
     // console.log(typeof allUsersCurrentDataWorks);
 
-    // console.log(allUsersCurrentData)
-
-
+    // console.log(allUsersCurrentData);
 
 
     // console.log(JSON.stringify(allUsersCurrentData, null, 4));
 
-    const differences = compareJson(combineTeams(JSON.parse(allUsersCurrentData), teams, teamNames), combineTeams(allUsersDataBeforeCompetitionStart, teams, teamNames));
+    // console.log(allUsersCurrentData)
 
-
+    // return '';
+    const differences = compareJson(combineTeams(JSON.stringify(allUsersCurrentData), teams, teamNames), combineTeams(allUsersDataBeforeCompetitionStart, teams, teamNames));
 
     const completedResults = addTeamCompletion(differences, tileRequirements)
-
-    // console.log(differences);
-
 
     // await generateBingoPng(completedResults, "./team-bingo-boards.png");
     const base64Image = await generateBingoPng(completedResults);
