@@ -164,7 +164,7 @@ function wrapText(text, maxCharacters) {
     return lines;
 }
 
-function generateBingoPng(progress, tileDefinitions) {
+function generateBingoPng(progress, tileDefinitions, teamFractions) {
     const tileSize = 250;
     const gap = 8;
     const margin = 30;
@@ -188,6 +188,9 @@ function generateBingoPng(progress, tileDefinitions) {
 
     users.forEach(([username, tiles]) => {
         tiles = tiles || {};
+
+        // Get this team's fractions.
+        const fractions = teamFractions?.[username] || {};
 
         // Username.
         drawText(
@@ -288,7 +291,7 @@ function generateBingoPng(progress, tileDefinitions) {
                 );
             });
 
-            // Tile value from tileDefinitions.
+            // Tile value from tileDefinitions (bottom-right, green).
             if (
                 definition.value !== undefined &&
                 definition.value !== null
@@ -309,6 +312,78 @@ function generateBingoPng(progress, tileDefinitions) {
                     valueScale,
                     [0, 150, 0]
                 );
+            }
+
+            // Team fractions (bottom-left, black text, yellow background).
+            const tileFractions = fractions[tileNumber];
+
+            if (tileFractions !== undefined && tileFractions !== null) {
+                const fractionScale = 2;
+                const fractionColor = [0, 0, 0];
+                const fractionBackground = [255, 220, 0];
+
+                let fractionLines = [];
+
+                if (
+                    typeof tileFractions === "object" &&
+                    !Array.isArray(tileFractions)
+                ) {
+                    fractionLines = Object.values(tileFractions).map(
+                        value => String(value)
+                    );
+                } else {
+                    fractionLines = [String(tileFractions)];
+                }
+
+                const fractionLineHeight = 19;
+                const fractionPaddingX = 6;
+                const fractionPaddingY = 3;
+                const fractionGap = 2;
+
+                const fractionBoxes = fractionLines.map(fraction => {
+                    const textWidth =
+                        fraction.length * 6 * fractionScale;
+
+                    return {
+                        text: fraction,
+                        width: textWidth + fractionPaddingX * 2,
+                        height: 7 * fractionScale + fractionPaddingY * 2
+                    };
+                });
+
+                const totalHeight =
+                    fractionBoxes.reduce(
+                        (sum, box) => sum + box.height,
+                        0
+                    ) +
+                    (fractionBoxes.length - 1) * fractionGap;
+
+                let fractionY =
+                    y + tileSize - 12 - totalHeight;
+
+                fractionBoxes.forEach(box => {
+                    // Yellow background.
+                    rectangle(
+                        png,
+                        x + 8,
+                        fractionY,
+                        box.width,
+                        box.height,
+                        fractionBackground
+                    );
+
+                    // Fraction text.
+                    drawText(
+                        png,
+                        box.text,
+                        x + 8 + fractionPaddingX,
+                        fractionY + fractionPaddingY,
+                        fractionScale,
+                        fractionColor
+                    );
+
+                    fractionY += box.height + fractionGap;
+                });
             }
         }
 

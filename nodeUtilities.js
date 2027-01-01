@@ -629,3 +629,42 @@ module.exports.getObjectFromData = async function getObjectFromData(dataArray) {
 
     return allUsers;
 }
+
+module.exports.generateTeamFractions = function generateTeamFractions(teamData, tileRequirements) {
+    const result = {};
+
+    for (const [teamName, tiles] of Object.entries(teamData || {})) {
+        result[teamName] = {};
+
+        for (const [tileNumber, tileValue] of Object.entries(tiles || {})) {
+            const requirement = tileRequirements[tileNumber];
+
+            // Skip tiles without a defined requirement.
+            if (requirement === undefined) {
+                continue;
+            }
+
+            // Handle nested tile objects.
+            if (
+                typeof tileValue === "object" &&
+                tileValue !== null &&
+                !Array.isArray(tileValue)
+            ) {
+                result[teamName][tileNumber] = {};
+
+                for (const [itemKey, requiredValue] of Object.entries(requirement)) {
+                    const numerator = tileValue[itemKey] ?? 0;
+
+                    result[teamName][tileNumber][itemKey] =
+                        `${numerator}/${requiredValue}`;
+                }
+            } else {
+                // Handle regular numeric tile values.
+                result[teamName][tileNumber] =
+                    `${tileValue}/${requirement}`;
+            }
+        }
+    }
+
+    return result;
+}

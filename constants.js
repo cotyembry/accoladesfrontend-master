@@ -280,6 +280,36 @@ tileMap = {
     "value": 4
   }
 },
+tileCountMap = {
+    "1": {
+      gauntletSeedsSum: 6,
+      enhancedSeedSum: 1
+    },
+    "2":  2,
+    "3":  3,
+    "4":  2,
+    "5":  1,
+    "6":  4,
+    "7":  1,
+    "8":  1,
+    "9":  1,
+    "10":  1,
+    "11":  1,
+    "12":  1,
+    "13":  1,
+    "14":  1,
+    "15":  1,
+    "16":  1,
+    "17":  1,
+    "18":  1,
+    "19":  3,
+    "20":  1,
+    "21":  2,
+    "22":  2,
+    "23":  2,
+    "24":  1,
+    "25":  1
+},
 tileRequirements = {
     "1": (data) =>
         (data.gauntletSeedsSum ?? 0) >= 6 ||
@@ -348,4 +378,5 @@ module.exports = {
     tileRequirements,
     teams,
     teamNames,
+    tileCountMap,
 }
