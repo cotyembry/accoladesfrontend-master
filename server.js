@@ -6,6 +6,7 @@ const { token, guildId, eventGeneralId, clientId } = require('./config.json');
 const express = require('express');
 const app = express();
 const port = process.env.SERVER_PORT || 25330;
+const getBase64BingoBoardCompletion = require('./clogDiff.js');
 
 
 app.get('/', (req, res) => {
@@ -96,6 +97,53 @@ client.on('interactionCreate', async interaction => {
   if (interaction.commandName === 'ping') {
     await interaction.reply('🏓 Pong!');
   }
+
+
+  if (interaction.commandName === 'bingo') {
+        await interaction.deferReply();
+
+        try {
+            const base64String = await getBase64BingoBoardCompletion();
+
+            // const attachment = new AttachmentBuilder(
+            //     Buffer.from(base64Image, 'base64'),
+            //     { name: 'osrs-bingo.png' }
+            // );
+            const imageBuffer = Buffer.from(base64String, 'base64');
+            const channel = await client.channels.fetch('1586614698739241071');
+            
+            channel.send({
+                files: [{
+                    attachment: imageBuffer,
+                    name: 'bingo-board.png'
+                }]
+            });
+            /*
+
+            send image from base64
+
+            
+
+            */
+
+            await interaction.editReply({
+                content: 'Updated OSRS Bingo Progress!',
+                // files: [attachment]
+            });
+
+        } catch (error) {
+            console.error(error);
+
+            await interaction.editReply({
+                content: 'Failed to generate the bingo board.'
+            });
+        }
+    }
+
+
+
 });
 
 client.login(token);
+
+

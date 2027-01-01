@@ -1,8 +1,20 @@
 // Define the slash command
+const {
+    REST,
+    Routes,
+    SlashCommandBuilder
+} = require('discord.js');
+
+const { token, guildId, eventGeneralId, clientId } = require('./config.json');
+
 const commands = [
   {
     name: 'ping', // Command name
     description: 'Replies with Pong!', // Command description
+  },
+  {
+    name: 'bingo',
+    description: 'Updates bingo board completion'
   }
 ];
 
