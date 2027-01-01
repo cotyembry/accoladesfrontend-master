@@ -11,7 +11,7 @@ let {
     combineTeams,
 } = require('./nodeUtilities.js');
 
-const {tileRequirements, teams, teamNames,} = require('./constants.js');
+const {tileRequirements, teams, teamNames, tileMap,} = require('./constants.js');
 
 
 async function getBase64BingoBoardCompletion() {
@@ -26,7 +26,7 @@ async function getBase64BingoBoardCompletion() {
 
     const completedResults = addTeamCompletion(differences, tileRequirements)
 
-    const base64Image = generateBingoPng(completedResults);
+    const base64Image = generateBingoPng(completedResults, tileMap);
 
     // console.log(JSON.stringify(completedResults, null, 4));
     return base64Image;

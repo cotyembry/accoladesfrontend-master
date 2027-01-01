@@ -164,7 +164,7 @@ function wrapText(text, maxCharacters) {
     return lines;
 }
 
-function generateBingoPng(progress) {
+function generateBingoPng(progress, tileDefinitions) {
     const tileSize = 250;
     const gap = 8;
     const margin = 30;
@@ -209,6 +209,8 @@ function generateBingoPng(progress) {
             const y = boardY + row * (tileSize + gap);
 
             const tile = tiles[tileNumber] || {};
+            const definition = tileDefinitions?.[tileNumber] || {};
+
             const completed = tile.hasCompleted === true;
 
             // Tile background.
@@ -245,8 +247,9 @@ function generateBingoPng(progress) {
                 [40, 40, 40]
             );
 
-            // Tile name.
-            const tileName = tile.tileName || TILE_NAMES[tileNumber];
+            // Tile name from tileDefinitions.
+            const tileName =
+                definition.tileName || TILE_NAMES[tileNumber];
 
             const scale = 2;
             const maxWidth = 214;
@@ -284,6 +287,29 @@ function generateBingoPng(progress) {
                     [35, 35, 35]
                 );
             });
+
+            // Tile value from tileDefinitions.
+            if (
+                definition.value !== undefined &&
+                definition.value !== null
+            ) {
+                const valueText = String(definition.value);
+                const valueScale = 3;
+
+                const valueWidth = valueText.length * 6 * valueScale;
+
+                const valueX = x + tileSize - valueWidth - 12;
+                const valueY = y + tileSize - 7 * valueScale - 12;
+
+                drawText(
+                    png,
+                    valueText,
+                    valueX,
+                    valueY,
+                    valueScale,
+                    [0, 150, 0]
+                );
+            }
         }
 
         offsetY += headerHeight + boardSize + margin;
