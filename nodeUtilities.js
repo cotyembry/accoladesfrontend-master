@@ -271,9 +271,6 @@ module.exports.getObjectFromData = async function getObjectFromData(dataArray) {
     // console.log(JSON.stringify(dataArray))
     let allUsers = [];
 
-    
-    
-    let logged = false;
     for (userData of dataArray) {
         // console.log(userData);
         let {username, data} = userData,
@@ -430,6 +427,7 @@ module.exports.getObjectFromData = async function getObjectFromData(dataArray) {
 
                         }
                     }
+                    
                     //
                     
                     if (name === 'The Gauntlet') {
@@ -482,7 +480,7 @@ module.exports.getObjectFromData = async function getObjectFromData(dataArray) {
                         if (bossQuantities.hasOwnProperty(21) === false) bossQuantities[21] = 0;
                         bossQuantities[21] = pegasionSum + eternalSum + primSum;
                     }
-                    else if (name === 'Voidwaker gem' || name === 'Voidwaker blade' || name === 'Voidwaker hilt') {
+                    else if (name === "Vet'ion and Calvar'ion") {
                         if (bossQuantities.hasOwnProperty(22) === false) bossQuantities[22] = 0;
                         bossQuantities[22] += hiltSum + gemSum + bladeSum;
                     }
