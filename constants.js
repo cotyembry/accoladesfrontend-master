@@ -57,23 +57,15 @@ const bingoBosses = [
     'Yama',
     // 'Zalcano',
     'Zulrah',
-
-
-    //@todo - tormented demons clogs
-    //@todo - gloughs experiments clogs
-
-    //@todo - add slayer clogs (heart, gem, dwh, jaw)
-
-    //@todo add revenants
-
-    //@todo - add raids
 ],
 itemIds = [
     29799, //name: 'Araxyte fang', quantity: 0 },
     27681, //name: 'Voidwaker hilt', quantity: 0 }
+
     13227, //name: 'Eternal crystal', quantity: 0 },
     13229, //name: 'Pegasian crystal', quantity: 0 },
     13231, //name: 'Primordial crystal', quantity: 0 },
+
     12819, //name: 'Elysian sigil', quantity: 0 },
     12823, //name: 'Spectral sigil', quantity: 0 },
     12827, //name: 'Arcane sigil', quantity: 0 },
@@ -82,9 +74,11 @@ itemIds = [
     31109, //name: 'Mokhaiotl cloth', quantity: 0 },
     28321, //name: 'Eye of the Duke', quantity: 0 },
     28919, //name: 'Tonalztics of Ralos (uncharged)', quantity: 0 },
+
     23956, //name: 'Crystal armour seed', quantity: 0 },
     4207, //name: 'Crystal weapon seed', quantity: 0 },
     25859, //name: 'Enhanced crystal weapon seed', quantity: 0 },
+    
     11812, //name: 'Bandos hilt', quantity: 0 },
     30070, //name: 'Dragon hunter wand', quantity: 0 },
     30066, //name: 'Tome of Earth (empty)', quantity: 0 },
@@ -281,38 +275,88 @@ tileMap = {
   }
 },
 tileCountMap = {
-    "1": {                                              //for tile # 1
-      valuesMap: [6, 1],                                 //i.e. requires a change/difference/gained of 6 mapped to the key 'gauntletSeedsSum' OR requires a change/difference/gained of 1 mapped to the key 'enhandedSeedSum' to return as `hasCompleted: true`
-      keysMap: ['gauntletSeedsSum', 'enhancedSeedSum']
+    "1": {                                                //for tile # 1
+      valuesMap: [6, 1],                                  //i.e. requires a change/difference/gained of 6 mapped to the key 'gauntletSeedsSum' OR requires a change/difference/gained of 1 mapped to the key 'enhandedSeedSum' to return as `hasCompleted: true`
+      keysMap: ['gauntletSeedsSum', 'enhancedSeedSum'],   //this keysMap key is used to get the data out of the summed up objects
+      itemNames: [['Crystal armour seed', 'Crystal weapon seed'], ['Enhanced crystal weapon seed']]   //and array of arrays for different rates (i.e. the crystal armour seed and crystal weapon seeds both require a sum of 6 since they are the same rates, an enhanced weapon seed require a sum of 1 according to the valuesMap index relationship)
     },
-    "2": {                                              //for tile # 2 etc
-      valuesMap: [2],                                   //i.e. a value 2 is required mapped to the two mapped to the key 0
-      keysMap: [0]
+    "2": {                                                //for tile # 2 etc
+      valuesMap: [2],                                     //i.e. a value 2 is required mapped to the two mapped to the key 0
+      keysMap: [0],
+      itemNames: ["Executioner's axe head", 'Eye of the Duke', "Leviathan's lure", "Siren's staff"]
     },
-    "3":  {valuesMap: [3], keysMap: [0]},
-    "4":  {valuesMap: [2], keysMap: [0]},
-    "5":  {valuesMap: [1], keysMap: [0]},
-    "6":  {valuesMap: [4], keysMap: [0]},
-    "7":  {valuesMap: [1], keysMap: [0]},
-    "8":  {valuesMap: [1], keysMap: [0]},
-    "9":  {valuesMap: [1], keysMap: [0]},
-    "10": {valuesMap:  [1], keysMap: [0]},
-    "11": {valuesMap:  [1], keysMap: [0]},
-    "12": {valuesMap:  [1], keysMap: [0]},
-    "13": {valuesMap:  [1], keysMap: [0]},
-    "14": {valuesMap:  [1], keysMap: [0]},
-    "15": {valuesMap:  [1], keysMap: [0]},
-    "16": {valuesMap:  [1], keysMap: [0]},
-    "17": {valuesMap:  [1], keysMap: [0]},
-    "18": {valuesMap:  [1], keysMap: [0]},
-    "19": {valuesMap:  [3], keysMap: [0]},
-    "20": {valuesMap:  [1], keysMap: [0]},
-    "21": {valuesMap:  [2], keysMap: [0]},
-    "22": {valuesMap:  [2], keysMap: [0]},
-    "23": {valuesMap:  [2], keysMap: [0]},
-    "24": {valuesMap:  [1], keysMap: [0]},
-    "25": {valuesMap:  [1], keysMap: [0]}
-},
+    "3":  {
+        valuesMap: [3], keysMap: [0],
+        itemNames: ['Tormented synapse', 'Burning claw']
+    },
+    "4":  {
+        valuesMap: [2], keysMap: [0],
+        itemNames: ['Zenyte shard']
+    },
+    "5":  {valuesMap: [1], keysMap: [0],
+        itemNames: ['Dragon hunter wand', 'Tome of Earth (empty)']
+    },
+    "6":  {valuesMap: [4], keysMap: [0],
+        itemNames: ['Venator shard']
+    },
+    "7":  {valuesMap: [1], keysMap: [0],
+        itemNames: ['Twisted bow', 'Elder maul', 'Kodai insignia', 'Dragon claws', 'Ancestral hat', 'Ancestral robe top', 'Ancestral robe bottom', "Dinh's bulwark", 'Dragon hunter crossbow', 'Twisted buckler' ]
+    },
+    "8":  {valuesMap: [1], keysMap: [0],
+        itemNames: ['Scythe of Vitur (uncharged)', 'Ghrazi rapier', 'Sanguinesti staff (uncharged)', 'Justiciar faceguard', 'Justiciar chestguard', 'Justiciar legguards']
+    },
+    "9":  {valuesMap: [1], keysMap: [0],
+        itemNames: ["Tumeken's shadow (uncharged)", "Elidinis' ward", 'Masori mask', 'Masori body', 'Masori chaps']
+    },
+    "10": {valuesMap:  [1], keysMap: [0],
+        itemNames: ['Obligator (uncharged)', 'Ascension crossbows', "Zorya's tome (uncharged)", 'Horn of Bran']
+    },
+    "11": {valuesMap:  [1], keysMap: [0],
+        itemNames: ["Inquisitor's mace", "Inquisitor's great helm", "Inquisitor's hauberk", "Inquisitor's plateskirt", 'Nightmare staff', 'Volatile orb', 'Harmonised orb', 'Eldritch orb']
+    },
+    "12": {valuesMap:  [1], keysMap: [0],
+        itemNames: ['Oathplate helm', 'Oathplate chest', 'Oathplate legs']
+    },
+    "13": {valuesMap:  [1], keysMap: [0],
+        itemNames: ['Imbued heart', 'Eternal gem']
+    },
+    "14": {valuesMap:  [1], keysMap: [0],
+        itemNames: ['Elysian sigil', 'Spectral sigil', 'Arcane sigil']
+    },
+    "15": {valuesMap:  [1], keysMap: [0],
+        itemNames: ['Twisted bow', 'Obligator (uncharged)', 'Scythe of Vitur (uncharged)', "Tumeken's shadow (uncharged)"]
+    },
+    "16": {valuesMap:  [1], keysMap: [0],
+        itemNames: ['Dragon warhammer', 'Elder maul', 'Bandos hilt']
+    },
+    "17": {valuesMap:  [1], keysMap: [0],
+        itemNames: ['Tonalztics of Ralos (uncharged)']
+    },
+    "18": {valuesMap:  [1], keysMap: [0],
+        itemNames: ['Ancient hilt', 'Nihil horn', 'Torva full helm (damaged)', 'Torva platebody (damaged)', 'Torva platelegs (damaged)']
+    },
+    "19": {valuesMap:  [3], keysMap: [0],
+        itemNames: ['Tanzanite mutagen', 'Magma mutagen', 'Magic fang', 'Serpentine visage', 'Tanzanite fang', 'Uncut onyx']
+    },
+    "20": {valuesMap:  [1], keysMap: [0],
+        itemNames: ['Basilisk jaw']
+    },
+    "21": {valuesMap:  [2], keysMap: [0],
+        itemNames: ['Eternal crystal', 'Pegasian crystal', 'Primordial crystal']
+    },
+    "22": {valuesMap:  [2], keysMap: [0],
+        itemNames: ['Voidwaker hilt', 'Voidwaker gem', 'Voidwaker blade']
+    },
+    "23": {valuesMap:  [2], keysMap: [0],
+        itemNames: ['Avernic treads', 'Eye of Ayak (uncharged)', 'Mokhaiotl cloth']
+    },
+    "24": {valuesMap:  [1], keysMap: [0],
+        itemNames: ['Araxyte fang', 'Elder venator fang']
+    },
+    "25": {valuesMap: [1], keysMap: [0],
+        itemNames: ["Viggora's chainmace (u)", "Craw's bow (u)", "Thammaron's sceptre (u)"]
+    }
+};
 /*
 tileRequirements = {
     "1": (data) => {

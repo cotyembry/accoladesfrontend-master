@@ -629,6 +629,82 @@ module.exports.getObjectFromData = async function getObjectFromData(dataArray) {
 
     return allUsers;
 }
+module.exports.generateTeamFractionsReusable = function generateTeamFractionsReusable(teamData, tileConfig) {
+    if (!teamData || typeof teamData !== "object") {
+        throw new TypeError("teamData must be an object.");
+    }
+
+    if (!tileConfig || typeof tileConfig !== "object") {
+        throw new TypeError("tileConfig must be an object.");
+    }
+
+    const output = {};
+
+    for (const [teamName, teamTiles] of Object.entries(teamData)) {
+        output[teamName] = {};
+
+        for (const [tileNumber, config] of Object.entries(tileConfig)) {
+            const tileData = teamTiles[tileNumber] || {};
+            const valuesMap = config.valuesMap || [];
+
+            const tileResult = {};
+
+            for (let i = 0; i < valuesMap.length; i++) {
+                const denominator = Number(valuesMap[i]) || 0;
+                const numerator = Number(tileData[i]) || 0;
+
+                tileResult[i] = `${numerator}/${denominator}`;
+            }
+
+            output[teamName][tileNumber] = tileResult;
+        }
+    }
+
+    return output;
+};
+
+module.exports.addHasCompleted = function addHasCompleted(fractionData) {
+    if (!fractionData || typeof fractionData !== "object") {
+        throw new TypeError("fractionData must be an object.");
+    }
+
+    const output = {};
+
+    for (const [teamName, teamTiles] of Object.entries(fractionData)) {
+        output[teamName] = {};
+
+        for (let tileNumber = 1; tileNumber <= 25; tileNumber++) {
+            const tileData = teamTiles[tileNumber] || {};
+
+            let hasCompleted = false;
+
+            for (const fraction of Object.values(tileData)) {
+                if (typeof fraction !== "string") continue;
+
+                const [numerator, denominator] = fraction
+                    .split("/")
+                    .map(Number);
+
+                if (
+                    Number.isFinite(numerator) &&
+                    Number.isFinite(denominator) &&
+                    denominator > 0 &&
+                    numerator >= denominator
+                ) {
+                    hasCompleted = true;
+                    break;
+                }
+            }
+
+            output[teamName][tileNumber] = {
+                ...tileData,
+                hasCompleted
+            };
+        }
+    }
+
+    return output;
+};
 
 module.exports.generateTeamFractions = function generateTeamFractions(teamData, tileCountMap) {
     const result = {};
@@ -671,3 +747,157 @@ module.exports.generateTeamFractions = function generateTeamFractions(teamData, 
 
     return result;
 }
+module.exports.formatRuneProfileData = function formatRuneProfileData(runeProfileData, tileConfig) {
+    if (!Array.isArray(runeProfileData)) {
+        throw new TypeError("runeProfileData must be an array.");
+    }
+
+    if (!tileConfig || typeof tileConfig !== "object") {
+        throw new TypeError("tileConfig must be an object.");
+    }
+
+    const output = {};
+
+    for (const player of runeProfileData) {
+        const username = player.username;
+
+        if (!username || !player.data?.tabs) {
+            continue;
+        }
+
+        const itemTotals = {};
+
+        // Collect item quantities across every tab and page.
+        for (const tab of player.data.tabs) {
+            for (const page of tab.pages || []) {
+                for (const item of page.items || []) {
+                    if (!item.name) continue;
+
+                    itemTotals[item.name] =
+                        (itemTotals[item.name] || 0) +
+                        (Number(item.quantity) || 0);
+                }
+            }
+        }
+
+        output[username] = {};
+
+        for (const [tileNumber, config] of Object.entries(tileConfig)) {
+            const {
+                itemNames = []
+            } = config;
+
+            // Support both nested and flat itemNames arrays.
+            const itemGroups = Array.isArray(itemNames[0])
+                ? itemNames
+                : [itemNames];
+
+            const tileResult = {};
+
+            for (let i = 0; i < itemGroups.length; i++) {
+                const groupItems = itemGroups[i] || [];
+
+                const total = groupItems.reduce((sum, itemName) => {
+                    return sum + (itemTotals[itemName] || 0);
+                }, 0);
+
+                // Output key is the index of the item group.
+                tileResult[i] = total;
+            }
+
+            output[username][tileNumber] = tileResult;
+        }
+    }
+
+    return output;
+};
+
+module.exports.groupTeamTotals = function groupTeamTotals(playerData, teams, teamNames) {
+    if (!playerData || typeof playerData !== "object") {
+        throw new TypeError("playerData must be an object.");
+    }
+
+    if (!Array.isArray(teams)) {
+        throw new TypeError("teams must be an array.");
+    }
+
+    if (!Array.isArray(teamNames)) {
+        throw new TypeError("teamNames must be an array.");
+    }
+
+    if (teams.length !== teamNames.length) {
+        throw new Error("The number of teams must match the number of team names.");
+    }
+
+    const output = {};
+
+    for (let i = 0; i < teams.length; i++) {
+        const teamName = teamNames[i];
+        const teamMembers = teams[i];
+
+        if (!teamName || !Array.isArray(teamMembers)) {
+            continue;
+        }
+
+        output[teamName] = {};
+
+        for (const username of teamMembers) {
+            const playerTiles = playerData[username];
+
+            // Skip players that aren't present in the input data.
+            if (!playerTiles) continue;
+
+            for (const [tileNumber, tileData] of Object.entries(playerTiles)) {
+                if (!output[teamName][tileNumber]) {
+                    output[teamName][tileNumber] = {};
+                }
+
+                for (const [index, value] of Object.entries(tileData)) {
+                    const quantity = Number(value) || 0;
+
+                    output[teamName][tileNumber][index] =
+                        (output[teamName][tileNumber][index] || 0) + quantity;
+                }
+            }
+        }
+    }
+
+    return output;
+};
+
+module.exports.diffTeamTotals = function diffTeamTotals(oldData, newData) {
+    if (!oldData || typeof oldData !== "object" ||
+        !newData || typeof newData !== "object") {
+        throw new TypeError("Both oldData and newData must be objects.");
+    }
+
+    const output = {};
+
+    for (const [teamName, newTeamData] of Object.entries(newData)) {
+        // Only compare teams that exist in both objects.
+        if (!oldData[teamName]) continue;
+
+        const oldTeamData = oldData[teamName];
+
+        output[teamName] = {};
+
+        for (const [tileNumber, newTileData] of Object.entries(newTeamData)) {
+            // Only compare tiles that exist in both objects.
+            if (!oldTeamData[tileNumber]) continue;
+
+            const oldTileData = oldTeamData[tileNumber];
+
+            output[teamName][tileNumber] = {};
+
+            for (const [index, newValue] of Object.entries(newTileData)) {
+                const oldValue = Number(oldTileData[index]) || 0;
+
+                output[teamName][tileNumber][index] =
+                    (Number(newValue) || 0) - oldValue;
+            }
+        }
+    }
+
+    return output;
+};
+
