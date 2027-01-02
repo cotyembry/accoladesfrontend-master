@@ -6,7 +6,7 @@ const { token, guildId, eventGeneralId, clientId } = require('./config.json');
 const express = require('express');
 const app = express();
 const port = process.env.SERVER_PORT || 25330;
-const getBase64BingoBoardCompletion = require('./clogDiff.js');
+const {getBase64BingoBoardCompletion, reusableBingoBoardPicture} = require('./clogDiff.js');
 
 
 app.get('/', (req, res) => {
@@ -103,8 +103,8 @@ client.on('interactionCreate', async interaction => {
         await interaction.deferReply();
 
         try {
-            /**@TODO - change out function to be `reusableBingoBoardPicture` instead for the next bingo or if changes need to be made to `getBase64BingoBoardCompletion` */
-            const base64String = await getBase64BingoBoardCompletion();
+            // const base64String = await getBase64BingoBoardCompletion();
+            const base64String = await reusableBingoBoardPicture();
 
             //
             const imageBuffer = Buffer.from(base64String, 'base64');
