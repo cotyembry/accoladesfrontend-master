@@ -1,4 +1,4 @@
-// Define the slash command
+// Define the slash command - register the discord commands
 const {
     REST,
     Routes,
