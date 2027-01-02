@@ -314,7 +314,8 @@ function generateBingoPng(progress, tileDefinitions, teamFractions) {
                 );
             }
 
-            // Team fractions (bottom-left, black text, yellow background).
+            // Team fractions (bottom-left).
+            // Only highlight fractions with a numerator greater than 0.
             const tileFractions = fractions[tileNumber];
 
             if (tileFractions !== undefined && tileFractions !== null) {
@@ -328,14 +329,13 @@ function generateBingoPng(progress, tileDefinitions, teamFractions) {
                     typeof tileFractions === "object" &&
                     !Array.isArray(tileFractions)
                 ) {
-                    fractionLines = Object.values(tileFractions).map(
-                        value => String(value)
-                    );
+                    fractionLines = Object.values(tileFractions)
+                        .filter(value => value !== undefined && value !== null)
+                        .map(value => String(value));
                 } else {
                     fractionLines = [String(tileFractions)];
                 }
 
-                const fractionLineHeight = 19;
                 const fractionPaddingX = 6;
                 const fractionPaddingY = 3;
                 const fractionGap = 2;
@@ -344,8 +344,13 @@ function generateBingoPng(progress, tileDefinitions, teamFractions) {
                     const textWidth =
                         fraction.length * 6 * fractionScale;
 
+                    const numerator = Number(
+                        fraction.split("/")[0]
+                    );
+
                     return {
                         text: fraction,
+                        highlight: numerator > 0,
                         width: textWidth + fractionPaddingX * 2,
                         height: 7 * fractionScale + fractionPaddingY * 2
                     };
@@ -362,15 +367,17 @@ function generateBingoPng(progress, tileDefinitions, teamFractions) {
                     y + tileSize - 12 - totalHeight;
 
                 fractionBoxes.forEach(box => {
-                    // Yellow background.
-                    rectangle(
-                        png,
-                        x + 8,
-                        fractionY,
-                        box.width,
-                        box.height,
-                        fractionBackground
-                    );
+                    // Yellow background only when numerator > 0.
+                    if (box.highlight) {
+                        rectangle(
+                            png,
+                            x + 8,
+                            fractionY,
+                            box.width,
+                            box.height,
+                            fractionBackground
+                        );
+                    }
 
                     // Fraction text.
                     drawText(

@@ -86,7 +86,7 @@ module.exports.reusableBingoBoardPicture = async function reusableBingoBoardPict
     let currentCompletionFractions = generateTeamFractionsReusable(difference, tileCountMap),
         completedResults = addHasCompleted(currentCompletionFractions);
     
-    const base64Image = generateBingoPng(completedResults, tileMap, fractions);
+    const base64Image = generateBingoPng(completedResults, tileMap, currentCompletionFractions);
     
     return base64Image;
 }
