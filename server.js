@@ -103,12 +103,10 @@ client.on('interactionCreate', async interaction => {
         await interaction.deferReply();
 
         try {
+            /**@TODO - change out function to be `reusableBingoBoardPicture` instead for the next bingo or if changes need to be made to `getBase64BingoBoardCompletion` */
             const base64String = await getBase64BingoBoardCompletion();
 
-            // const attachment = new AttachmentBuilder(
-            //     Buffer.from(base64Image, 'base64'),
-            //     { name: 'osrs-bingo.png' }
-            // );
+            //
             const imageBuffer = Buffer.from(base64String, 'base64');
             const channel = await client.channels.fetch('1586614698739241071');
             
@@ -118,13 +116,6 @@ client.on('interactionCreate', async interaction => {
                     name: 'bingo-board.png'
                 }]
             });
-            /*
-
-            send image from base64
-
-            
-
-            */
 
             await interaction.editReply({
                 content: 'Updated OSRS Bingo Progress!',
