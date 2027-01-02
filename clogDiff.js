@@ -51,18 +51,12 @@ module.exports.reusableBingoBoardPicture = async function reusableBingoBoardPict
     
     let currentCompletionFractions = generateTeamFractionsReusable(difference, tileCountMap),
         completedResults = addHasCompleted(currentCompletionFractions);
-    console.log(JSON.stringify(completedResults, null, 4))
+    // console.log(JSON.stringify(completedResults, null, 4))
 
-    /*
-    const completedResults = addTeamCompletion(differences, tileCountMap)
-    // console.log(JSON.stringify(fractions, null, 4));
+    
     const base64Image = generateBingoPng(completedResults, tileMap, fractions);
-    */
-
-    // const differences = compareJson(combineTeams(JSON.stringify(allUsersCurrentData), teams, teamNames), combineTeams(allUsersDataBeforeCompetitionStart, teams, teamNames));
-
-    // console.log(differences)
-
+    
+    return base64Image;
 }
 
 module.exports.getBase64BingoBoardCompletion = async function getBase64BingoBoardCompletion() {
