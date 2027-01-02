@@ -25,40 +25,6 @@ const {
    
 } = require('./constants.js');
 
-
-module.exports.reusableBingoBoardPicture = async function reusableBingoBoardPicture() {
-    const dataArray = await readJsonFile("./beforeCompetitionStart.json");
-
-    // console.log(JSON.stringify(formatRuneProfileData(dataArray, tileCountMap), null, 4));
-
-    let allUsersDataBeforeCompetitionStart = formatRuneProfileData(dataArray, tileCountMap);
-
-    let currentLogs = await getCurrentLogs(usersToGetFromRuneProfile);
-
-    // console.log(typeof currentLogs)
-
-    let allUsersCurrentData = formatRuneProfileData(JSON.parse(currentLogs), tileCountMap);
-    // console.log(JSON.stringify(allUsersCurrentData, null, 4));
-
-    const teamTotalsAtStart = groupTeamTotals(allUsersDataBeforeCompetitionStart, teams, teamNames),
-        teamTotalsCurrent = groupTeamTotals(allUsersCurrentData, teams, teamNames);
-
-    // console.log(JSON.stringify(teamTotalsCurrent, null, 4));
-
-    let difference = diffTeamTotals(teamTotalsAtStart, teamTotalsCurrent)
-    
-    // console.log(JSON.stringify(difference, null, 4));
-    
-    let currentCompletionFractions = generateTeamFractionsReusable(difference, tileCountMap),
-        completedResults = addHasCompleted(currentCompletionFractions);
-    // console.log(JSON.stringify(completedResults, null, 4))
-
-    
-    const base64Image = generateBingoPng(completedResults, tileMap, fractions);
-    
-    return base64Image;
-}
-
 module.exports.getBase64BingoBoardCompletion = async function getBase64BingoBoardCompletion() {
     const dataArray = await readJsonFile("./beforeCompetitionStart.json");
 
@@ -100,5 +66,27 @@ module.exports.getBase64BingoBoardCompletion = async function getBase64BingoBoar
     const base64Image = generateBingoPng(completedResults, tileMap, fractions);
 
     // console.log(JSON.stringify(completedResults, null, 4));
+    return base64Image;
+}
+
+module.exports.reusableBingoBoardPicture = async function reusableBingoBoardPicture() {
+    const dataArray = await readJsonFile("./beforeCompetitionStart.json");
+
+    let allUsersDataBeforeCompetitionStart = formatRuneProfileData(dataArray, tileCountMap);
+
+    let currentLogs = await getCurrentLogs(usersToGetFromRuneProfile);
+
+    let allUsersCurrentData = formatRuneProfileData(JSON.parse(currentLogs), tileCountMap);
+
+    const teamTotalsAtStart = groupTeamTotals(allUsersDataBeforeCompetitionStart, teams, teamNames),
+        teamTotalsCurrent = groupTeamTotals(allUsersCurrentData, teams, teamNames);
+
+    let difference = diffTeamTotals(teamTotalsAtStart, teamTotalsCurrent)
+        
+    let currentCompletionFractions = generateTeamFractionsReusable(difference, tileCountMap),
+        completedResults = addHasCompleted(currentCompletionFractions);
+    
+    const base64Image = generateBingoPng(completedResults, tileMap, fractions);
+    
     return base64Image;
 }
